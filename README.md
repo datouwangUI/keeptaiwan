@@ -2,7 +2,7 @@
 
 友善店家與台灣品牌清單，共 5,341 條。可依食、衣、住、行、育樂、服務分類瀏覽，也能用縣市、hashtag 與關鍵字篩選。
 
-**網站：https://datouwangui.github.io/xiangliuxia-taiwan/**
+**網站：https://datouwangui.github.io/keeptaiwan/**
 
 - 資料彙整日期：2026-12-16
 - 資料來源、收錄標準與使用提醒：見網站頁尾「資料來源與使用提醒」
