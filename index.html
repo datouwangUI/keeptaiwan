@@ -61,10 +61,10 @@ h1 .seal{display:inline-flex;align-items:center;justify-content:center;vertical-
   width:.78em;height:.78em;margin-left:.2em;background:var(--seal);color:#f7f2e7;border-radius:3px;
   line-height:1;font-weight:700;letter-spacing:0;transform:rotate(-3deg)}
 h1 .seal i{font-style:normal;font-size:.48em}
-.tagline{display:none}
-@media(min-width:900px){.tagline{display:block;font-family:var(--serif);
-  font-size:13px;letter-spacing:.3em;color:var(--faint);padding-bottom:16px}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;border-top:1px solid var(--line);
+.tagline{margin:0;font-family:var(--serif);font-weight:700;font-size:clamp(15px,4.1vw,18px);
+  letter-spacing:.1em;line-height:1.6;color:var(--muted)}
+@media(min-width:900px){.tagline{padding-bottom:14px;letter-spacing:.16em}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;border-top:1px solid var(--line);
   border-bottom:1px solid var(--line)}
 .stat{padding:10px 4px 9px;font-size:12px;color:var(--muted);letter-spacing:.14em}
 .stat+.stat{border-left:1px solid var(--line-soft);padding-left:16px}
@@ -88,7 +88,8 @@ h1 .seal i{font-style:normal;font-size:.48em}
 @media(max-width:480px){.updates li{grid-template-columns:1fr}}
 
 /* ---------- controls ---------- */
-.controls{padding:26px 0 6px;display:flex;flex-direction:column;gap:26px}
+.controls{margin-top:22px;padding:22px 24px 20px;display:flex;flex-direction:column;gap:24px;
+  background:var(--panel);border:1px solid var(--line);border-radius:2px}
 .row{display:flex;gap:22px;flex-wrap:nowrap;align-items:end}
 .row input[type="search"]{flex:1 1 auto;min-width:0;border:0;border-bottom:1px solid var(--ink);border-radius:0;
   padding:10px 2px;background:transparent;font-size:16px;letter-spacing:.03em}
@@ -262,7 +263,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 .tofilters{display:none}
 @media(max-width:959px){
   .row select{width:42%;max-width:220px;font-size:15px;padding-right:0}
-  .controls{gap:20px;padding-top:20px}
+  .controls{gap:20px;padding:16px 16px 14px;margin-top:18px}
   .controls:focus{outline:none}
   .layout{gap:22px;margin-top:20px}
   .mapbox{display:none}
@@ -308,9 +309,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   </div>
   <div class="titleRow">
     <h1>想留下的台灣<span class="seal" aria-hidden="true"><i>留</i></span></h1>
-    <span class="tagline" aria-hidden="true">食・衣・住・行・育樂・服務</span>
+    <p class="tagline">買在地、挺友善，台灣的好店我們自己顧</p>
   </div>
-  <div class="stats" id="stats"><span class="stat"><b>&nbsp;</b>條</span><span class="stat"><b>&nbsp;</b>間有縣市</span><span class="stat"><b>&nbsp;</b>線上品牌</span><span class="stat"><b>&nbsp;</b>未註明地點</span></div>
+  <div class="stats" id="stats"><span class="stat"><b>&nbsp;</b>條</span><span class="stat"><b>&nbsp;</b>家實體店</span><span class="stat"><b>&nbsp;</b>個線上品牌</span></div>
   <details class="updates" id="updates">
     <summary><b>持續更新</b><span id="updLatest"></span><span class="chev" aria-hidden="true">▾</span></summary>
     <ol id="updList"></ol>
@@ -320,7 +321,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 <div class="controls" id="controls" tabindex="-1" aria-label="搜尋與篩選">
   <div class="row">
     <input type="search" id="q" placeholder="搜尋店名、產品、地區，例如：台南 咖啡" aria-label="搜尋店家與產品">
-    <select id="city" aria-label="縣市篩選"><option value="all">全部縣市／線上</option></select>
+    <select id="city" aria-label="縣市篩選"><option value="all">全部地區</option></select>
   </div>
   <div id="filters"><div class="fgroup" aria-hidden="true"><div class="ftitle" data-no="01">分類</div><div class="chips"><span class="chip topchip">食<span class="n">&nbsp;</span></span><span class="chip topchip">衣<span class="n">&nbsp;</span></span><span class="chip topchip">住<span class="n">&nbsp;</span></span><span class="chip topchip">行<span class="n">&nbsp;</span></span><span class="chip topchip">育樂<span class="n">&nbsp;</span></span><span class="chip topchip">服務<span class="n">&nbsp;</span></span></div></div><div class="tagblock" aria-hidden="true"><div class="ftitle" data-no="02">為什麼收錄</div><div class="accrow"><span class="accbtn">立場友善<span class="chev">▾</span></span><span class="accbtn">產地與認證<span class="chev">▾</span></span><span class="accbtn">生活方式<span class="chev">▾</span></span><span class="accbtn">想找什麼<span class="chev">▾</span></span></div></div></div>
   <div class="selrow" id="selRow" aria-live="polite"></div>
@@ -539,13 +540,12 @@ function countFor(gid,val){
 }
 // stats
 (function(){
-  var located=0,online=0,unknown=0;
-  DATA.forEach(function(d){if(CITY_COORD[d[2]])located++;else if(d[2]==='線上品牌')online++;else unknown++;});
+  var located=0,online=0;
+  DATA.forEach(function(d){if(CITY_COORD[d[2]])located++;else if(d[2]==='線上品牌')online++;});
   document.getElementById('stats').innerHTML=
     '<span class="stat"><b>'+DATA.length.toLocaleString()+'</b>條</span>'+
-    '<span class="stat"><b>'+located+'</b>間有縣市</span>'+
-    '<span class="stat"><b>'+online+'</b>線上品牌</span>'+
-    '<span class="stat"><b>'+unknown+'</b>未註明地點</span>';
+    '<span class="stat"><b>'+located.toLocaleString()+'</b>家實體店</span>'+
+    '<span class="stat"><b>'+online.toLocaleString()+'</b>個線上品牌</span>';
 })();
 // 更新紀錄：由自動匯入程式寫入 UPDATES，最新的在最前面
 (function(){
@@ -688,7 +688,7 @@ function toggleTag(gid,val){
 }
 function buildCityOptions(){
   var m={};DATA.forEach(function(d){if(matches(d,null,null,null,true))m[d[2]]=(m[d[2]]||0)+1;});
-  var sel=document.getElementById('city'),html='<option value="all">全部縣市／線上</option>';
+  var sel=document.getElementById('city'),html='<option value="all">全部地區</option>';
   CITY_ORDER.forEach(function(c){if(m[c]||c===state.city)html+='<option value="'+c+'">'+c+'（'+(m[c]||0)+'）</option>';});
   sel.innerHTML=html;
   sel.value=state.city;
