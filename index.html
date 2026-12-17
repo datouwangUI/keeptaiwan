@@ -153,10 +153,7 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .mapstage{position:relative;width:100%;height:40vh;min-height:280px;background:var(--chip);overflow:hidden}
 @media(min-width:960px){.mapstage{height:calc(100vh - 280px);min-height:440px}}
 #mapStatic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:var(--map-filter)}
-#gmap{position:absolute;inset:0}
-.mapcredit{padding:0 16px 14px;font-size:11px;line-height:1.6}
-.mapcredit a{color:var(--faint);text-decoration:none}
-.mapcredit a:hover{color:var(--seal)}
+#gmap{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--chip)}
 .mapbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding:13px 16px;border-top:1px solid var(--line)}
 .mapbar b{font-family:var(--serif);font-size:15px;letter-spacing:.1em}
@@ -175,6 +172,8 @@ h1 .seal i{font-style:normal;font-size:.48em}
   border-radius:3px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:11px;
   box-shadow:0 1px 2px rgba(32,36,31,.04);transition:border-color .15s}
 .card:hover{border-color:var(--ink)}
+@media(min-width:960px){.card[tabindex]{cursor:pointer}.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .card.onmap{border-color:var(--seal);box-shadow:inset 3px 0 0 var(--seal)}}
 .card::before{content:counter(card,decimal-leading-zero);position:absolute;top:14px;right:16px;
   font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.12em}
 .card h3{margin:0;font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.55;
@@ -331,12 +330,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   <div class="mapbox">
     <div class="mapstage">
       <img id="mapStatic" width="1280" height="1280" src="img/map/taiwan.webp" alt="台灣地圖，標示各縣市位置" width="640" height="640">
-      <div id="gmap" role="application" aria-label="地圖：台灣"></div>
-    </div>
+          </div>
     <div class="mapbar"><b id="mapTitle">地圖・台灣</b>
       <a id="mapOpen" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B0%E7%81%A3" target="_blank" rel="noopener">在地圖開啟 ↗</a></div>
-    <div class="mapnote">切換上方縣市篩選，地圖會移到該縣市，點地圖上的縣市標記也能篩選（線上品牌／未註明地點／海外則顯示全台灣）。台派店家併入的卡片附實際地址與地圖連結；其餘卡片的地圖連結以「店名＋地區／縣市」查詢，結果請再核對店名與位置。</div>
-    <div class="mapcredit"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></div>
+    <div class="mapnote">點右邊的店家卡片，地圖會移到那家店。有地址的店家用店名和地址搜尋，其他用店名和地區搜尋，請再核對店名與位置。線上品牌沒有實體地點，不會顯示在地圖上。</div>
   </div>
   <section>
     <div class="ftitle" data-no="03">清單</div>
@@ -481,8 +478,6 @@ var CITY_COORD={
 var CITY_ORDER=['台北','新北','桃園','新竹','苗栗','台中','彰化','南投','雲林','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東','基隆','澎湖','金門','連江','海外','線上品牌','未註明地點'];
 var CITY_QUERY={'台北':'台北市','新北':'新北市','桃園':'桃園市','新竹':'新竹','苗栗':'苗栗縣','台中':'台中市','彰化':'彰化縣','南投':'南投縣','雲林':'雲林縣','嘉義':'嘉義','台南':'台南市','高雄':'高雄市','屏東':'屏東縣','宜蘭':'宜蘭縣','花蓮':'花蓮縣','台東':'台東縣','金門':'金門縣','基隆':'基隆市','澎湖':'澎湖縣','連江':'連江縣'};
 var state={sel:{top:{},second:{},stance:{},origin:{},life:{},sub:{}},city:'all',q:'',terms:[],shown:60,openGroup:null,subAll:false,expanded:{}};
-var currentMapKey=null;
-var mapHandle=null,mapUnavailable=false;
 var MAP_IMG={'taiwan':'img/map/taiwan.webp','台北':'img/map/taipei.webp','新北':'img/map/newtaipei.webp','桃園':'img/map/taoyuan.webp','新竹':'img/map/hsinchu.webp','苗栗':'img/map/miaoli.webp','台中':'img/map/taichung.webp','彰化':'img/map/changhua.webp','南投':'img/map/nantou.webp','雲林':'img/map/yunlin.webp','嘉義':'img/map/chiayi.webp','台南':'img/map/tainan.webp','高雄':'img/map/kaohsiung.webp','屏東':'img/map/pingtung.webp','宜蘭':'img/map/yilan.webp','花蓮':'img/map/hualien.webp','台東':'img/map/taitung.webp','金門':'img/map/kinmen.webp','基隆':'img/map/keelung.webp','澎湖':'img/map/penghu.webp','連江':'img/map/lienchiang.webp'};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function selList(gid){return Object.keys(state.sel[gid]).filter(function(k){return state.sel[gid][k];});}
@@ -818,7 +813,7 @@ function render(){
       head=initialHTML(d[0]);
     }
     var cat=catOf(d);
-    html+='<article class="card">'+(vis&&vis[1]==='img'?head:'')+
+    html+='<article class="card'+(entry.idx===mapShop?' onmap':'')+'" data-idx="'+entry.idx+'"'+(wide.matches&&CITY_COORD[d[2]]?' tabindex="0" aria-label="'+esc(d[0])+'，按 Enter 在地圖上看位置"':'')+'>'+(vis&&vis[1]==='img'?head:'')+
       '<div class="cardhead">'+(vis&&vis[1]==='img'?'':head)+'<h3>'+esc(d[0])+'</h3></div><div class="badges">'+
       '<span class="badge b-main">'+TOP_LABEL[cat.top]+'・'+SECONDS[cat.second].label+'</span>'+
       '<span class="badge b-city">'+esc(locLabel)+'</span>';
@@ -846,72 +841,71 @@ function render(){
   });
   document.getElementById('cards').innerHTML=html;
 }
-function showStaticMap(){
-  mapUnavailable=true;
-  document.getElementById('gmap').style.display='none';
-  if(mapHandle){try{mapHandle.destroy();}catch(e){}mapHandle=null;}
+// 桌機版用 Google 官方嵌入地圖。金鑰只允許本網站使用、只能用嵌入地圖（在 Google Cloud 設定）
+var GMAP_KEY='AIzaSyD5lZHGeTewxW8FbpE2brIOijxeyauF3TM';
+var wide=window.matchMedia?matchMedia('(min-width:960px)'):{matches:true};
+var mapShop=null; // 目前地圖上的店家（DATA 的編號）
+var ADDR=/(?:台北|臺北|新北|基隆|桃園|新竹|苗栗|台中|臺中|彰化|南投|雲林|嘉義|台南|臺南|高雄|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江|馬祖)[^／；：。，,（）()\s]{2,36}?(?:路|街|道|巷|弄|段|里|村|鄰|[區鄉鎮市])[^／；：。，,（）()\s]{0,24}?\d+(?:[之\-、~]\d+)*號(?:之\d+)?/g;
+function shopAddress(d){
+  var m=d[4].match(ADDR)||[],c=d[2].slice(0,2);
+  for(var i=0;i<m.length;i++)if(m[i].replace('臺','台').slice(0,2)===c&&!/[區鄉鎮市]\d+號/.test(m[i]))return m[i]; // 沒有路名的地址定位不準
+  return '';
 }
-// 互動地圖的程式較大，等地圖快出現在畫面上才載入；之前先顯示靜態地圖
-var mapLib=0; // 0 還沒載入、1 載入中、2 可以用
-function loadMapLib(){
-  if(mapLib)return;
-  mapLib=1;
-  var css=document.createElement('link'),js=document.createElement('script'),left=2;
-  function ok(){if(--left)return;mapLib=2;currentMapKey=null;updateMap();}
-  css.rel='stylesheet';css.href='assets/map.css';js.src='assets/map.js';
-  css.onload=js.onload=ok;css.onerror=js.onerror=showStaticMap;
-  document.head.appendChild(css);document.head.appendChild(js);
+function shopName(d){return d[0].replace(/[（(]@[^）)]*[）)]/g,'').split(/[｜|]/)[0].trim();}
+function embedURL(mode,params){
+  var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  return 'https://www.google.com/maps/embed/v1/'+mode+'?key='+GMAP_KEY+'&language=zh-TW&region=TW&'+q;
 }
-function watchMap(){
-  var box=document.querySelector('.mapstage');
-  if(!('IntersectionObserver' in window)){loadMapLib();return;}
-  var io=new IntersectionObserver(function(es){
-    if(es.some(function(x){return x.isIntersecting;})){io.disconnect();loadMapLib();}
-  },{rootMargin:'200px'});
-  io.observe(box);
+function setFrame(src,label){
+  if(!wide.matches)return; // 手機版不顯示地圖，也不載入
+  var f=document.getElementById('gmap');
+  if(!f){
+    f=document.createElement('iframe');f.id='gmap';f.loading='lazy';f.allowFullscreen=true;
+    f.referrerPolicy='strict-origin-when-cross-origin';
+    document.querySelector('.mapstage').appendChild(f);
+  }
+  f.title='Google 地圖：'+label;
+  if(f.getAttribute('src')!==src)f.setAttribute('src',src);
 }
 function updateMap(){
-  var city=state.city;
-  var isCity=!!CITY_COORD[city];
-  var theme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
-  var key=(isCity?city:'taiwan')+'|'+theme;
-  if(key===currentMapKey)return;
-  currentMapKey=key;
+  var city=state.city,isCity=!!CITY_COORD[city];
+  mapShop=null;
+  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
   var q=isCity?(CITY_QUERY[city]||city)+' 台灣':'台灣';
   var zoom=isCity?(['台北','新北','桃園','新竹','台中','嘉義','台南','高雄','金門','基隆'].indexOf(city)>=0?11:10):7;
-  var center=isCity?{lat:CITY_COORD[city][0],lng:CITY_COORD[city][1]}:{lat:23.7,lng:120.95};
+  var c=isCity?CITY_COORD[city]:[23.7,120.95];
   var img=document.getElementById('mapStatic');
   img.src=MAP_IMG[isCity?city:'taiwan'];
-  img.alt=(isCity?city:'台灣')+'地圖'+(isCity?'，標示'+city+'位置':'，標示各縣市位置');
-  document.getElementById('gmap').setAttribute('aria-label','地圖：'+(isCity?city:'台灣'));
+  img.alt=(isCity?city:'台灣')+'地圖';
   document.getElementById('mapTitle').textContent='地圖・'+(isCity?city:'台灣');
   document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-  if(mapUnavailable||mapLib!==2)return;
-  if(typeof MapHelpers==='undefined'||typeof HatchMaps==='undefined'){showStaticMap();return;}
-  var places=isCity
-    ?[{label:city,lat:center.lat,lng:center.lng}]
-    :CITY_ORDER.filter(function(c){return CITY_COORD[c];}).map(function(c){
-        return {label:c,lat:CITY_COORD[c][0],lng:CITY_COORD[c][1]};});
-  var el=document.getElementById('gmap');
-  if(mapHandle){try{mapHandle.destroy();}catch(e){}mapHandle=null;}
-  el.innerHTML='';el.style.display='';
-  try{
-    mapHandle=MapHelpers.mountMap(el,{
-      places:places,center:center,zoom:zoom,baseStyle:theme,
-      onSelectPlace:function(idx){
-        if(idx===null||!places[idx])return;
-        var c=places[idx].label;
-        if(CITY_COORD[c]&&state.city!==c){
-          setTimeout(function(){state.city=c;state.shown=60;refresh();},0);
-        }
-      }
-    },showStaticMap);
-  }catch(e){showStaticMap();return;}
-  if(mapUnavailable&&mapHandle){try{mapHandle.destroy();}catch(e){}mapHandle=null;}
+  setFrame(embedURL('view',{center:c[0]+','+c[1],zoom:zoom}),isCity?city:'台灣');
 }
-if(window.MutationObserver){
-  new MutationObserver(function(){updateMap();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// 點店家卡片（按鈕和連結以外的地方），地圖移到這家店
+function showShop(idx,card){
+  var d=DATA[idx];if(!d)return;
+  var addr=shopAddress(d),name=shopName(d);
+  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
+  if(!CITY_COORD[d[2]]){
+    document.getElementById('mapTitle').textContent='地圖・'+name+'（沒有實體地點）';
+    return;
+  }
+  var q=name+' '+(addr||(d[3]||d[2]).replace('大台北','台北'));
+  mapShop=idx;card.classList.add('onmap');
+  document.getElementById('mapTitle').textContent='地圖・'+name;
+  document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+  setFrame(embedURL('place',{q:q}),name);
 }
+document.getElementById('cards').addEventListener('click',function(e){
+  if(!wide.matches||e.target.closest('a,button'))return;
+  var card=e.target.closest('.card[data-idx]');if(card)showShop(+card.dataset.idx,card);
+});
+document.getElementById('cards').addEventListener('keydown',function(e){
+  if(!wide.matches||(e.key!=='Enter'&&e.key!==' '))return;
+  var card=e.target;if(!card.matches||!card.matches('.card[data-idx]'))return;
+  e.preventDefault();showShop(+card.dataset.idx,card);
+});
+if(wide.addEventListener)wide.addEventListener('change',function(){if(wide.matches){mapShop=null;updateMap();}render();});
 // 窄螢幕的搜尋框放不下完整提示，改用短的
 if(window.matchMedia&&matchMedia('(max-width:480px)').matches)document.getElementById('q').placeholder='搜尋店名或產品';
 // 手機上的「改條件」：回到搜尋與篩選區
@@ -921,7 +915,6 @@ document.getElementById('toFilters').addEventListener('click',function(){
 });
 function refresh(){buildFilters();buildCityOptions();updateMap();render();}
 refresh();
-if(document.readyState==='complete')watchMap();else addEventListener('load',watchMap);
 </script>
 <script>
 (function(){
