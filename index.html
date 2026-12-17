@@ -532,6 +532,8 @@ function searchScore(d){
   return total;
 }
 function filtered(){return DATA.filter(function(d){return matches(d);});}
+// 每次打開網頁洗牌一次：沒搜尋時清單照這個順序排，同一次瀏覽中順序不變
+var RANK=(function(){var r=DATA.map(function(_,i){return i;});for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=r[i];r[i]=r[j];r[j]=t;}var k=[];r.forEach(function(v,n){k[v]=n;});return k;})();
 function countFor(gid,val){
   if(gid==='top')return DATA.filter(function(d){return matches(d,['second'],'top',[val]);}).length;
   return DATA.filter(function(d){return matches(d,null,gid,[val]);}).length;
@@ -783,7 +785,8 @@ function linksHTML(d){
 function render(){
   var list=[];
   DATA.forEach(function(d,idx){if(matches(d))list.push({d:d,idx:idx});});
-  if(state.terms.length)list.sort(function(a,b){return b.d._s-a.d._s||a.idx-b.idx;});
+  if(state.terms.length)list.sort(function(a,b){return b.d._s-a.d._s||RANK[a.idx]-RANK[b.idx];});
+  else list.sort(function(a,b){return RANK[a.idx]-RANK[b.idx];});
   var parts=[];
   selList('top').forEach(function(v){
     var hasSec=selList('second').some(function(sec){return SECONDS[sec].top===v;});
