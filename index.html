@@ -260,23 +260,13 @@ footer a:hover{color:var(--seal)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
   outline:2px solid var(--seal);outline-offset:3px}
 /* ---------- 手機版首頁（單欄時） ---------- */
-.maptoggle,.tofilters{display:none}
+.tofilters{display:none}
 @media(max-width:959px){
   .row select{width:42%;max-width:220px;font-size:15px;padding-right:0}
   .controls{gap:20px;padding-top:20px}
   .controls:focus{outline:none}
   .layout{gap:22px;margin-top:20px}
-  .mapbox.closed .mapstage,.mapbox.closed .mapnote,.mapbox.closed .mapcredit{display:none}
-  .mapbox.closed .mapbar{border-top:0}
-  .mapbar{flex-wrap:nowrap;padding:8px 8px 8px 16px}
-  .mapbar b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .maptoggle{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid var(--line);
-    border-radius:2px;background:transparent;color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.05em;cursor:pointer}
-  .maptoggle:hover{border-color:var(--ink)}
-  .maptoggle .chev{font-size:10px;color:var(--faint);transition:transform .15s}
-  .maptoggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
-  .mapbar a{flex:0 0 auto;min-height:44px;font-size:0;border:0;padding:0 8px}
-  .mapbar a::after{content:"Google ↗";font-size:13px}
+  .mapbox{display:none}
   .accrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
     -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
   .accrow::-webkit-scrollbar{display:none}
@@ -338,13 +328,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 </div>
 
 <div class="layout">
-  <div class="mapbox closed" id="mapBox">
+  <div class="mapbox">
     <div class="mapstage">
       <img id="mapStatic" width="1280" height="1280" src="img/map/taiwan.webp" alt="台灣地圖，標示各縣市位置" width="640" height="640">
       <div id="gmap" role="application" aria-label="地圖：台灣"></div>
     </div>
     <div class="mapbar"><b id="mapTitle">地圖・台灣</b>
-      <button type="button" class="maptoggle" id="mapToggle" aria-expanded="false">展開地圖<span class="chev" aria-hidden="true">▾</span></button>
       <a id="mapOpen" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B0%E7%81%A3" target="_blank" rel="noopener">在地圖開啟 ↗</a></div>
     <div class="mapnote">切換上方縣市篩選，地圖會移到該縣市，點地圖上的縣市標記也能篩選（線上品牌／未註明地點／海外則顯示全台灣）。台派店家併入的卡片附實際地址與地圖連結；其餘卡片的地圖連結以「店名＋地區／縣市」查詢，結果請再核對店名與位置。</div>
     <div class="mapcredit"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></div>
@@ -925,12 +914,6 @@ if(window.MutationObserver){
 }
 // 窄螢幕的搜尋框放不下完整提示，改用短的
 if(window.matchMedia&&matchMedia('(max-width:480px)').matches)document.getElementById('q').placeholder='搜尋店名或產品';
-// 手機上地圖預設收起，按了才展開；展開後才載入互動地圖
-document.getElementById('mapToggle').addEventListener('click',function(){
-  var box=document.getElementById('mapBox'),open=box.classList.toggle('closed')===false;
-  this.setAttribute('aria-expanded',open);
-  this.firstChild.nodeValue=open?'收起地圖':'展開地圖';
-});
 // 手機上的「改條件」：回到搜尋與篩選區
 document.getElementById('toFilters').addEventListener('click',function(){
   var c=document.getElementById('controls');
