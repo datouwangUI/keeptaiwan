@@ -101,6 +101,13 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .row select{flex:0 0 auto;width:220px;border:0;border-bottom:1px solid var(--ink);
   border-radius:0;padding:10px 2px;background:transparent;font-size:15px;cursor:pointer}
 .row select option{background:var(--panel);color:var(--ink)}
+.nearbtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;
+  border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;
+  letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:border-color .15s}
+.nearbtn svg{color:var(--seal)}
+.nearbtn:hover{border-color:var(--ink)}
+.nearbtn[aria-busy="true"]{opacity:.6;cursor:progress}
+.nearmsg{margin:-10px 0 0;font-size:13px;color:var(--muted);letter-spacing:.03em;line-height:1.7}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .fgroup>.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .chip{border:1px solid var(--line);background:transparent;border-radius:6px;padding:7px 13px;cursor:pointer;
@@ -261,7 +268,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 /* ---------- 手機版首頁（單欄時） ---------- */
 .tofilters{display:none}
 @media(max-width:959px){
-  .row select{width:42%;max-width:220px;font-size:15px;padding-right:0}
+  .row{flex-wrap:wrap;gap:12px}
+  .row input[type="search"]{flex:1 1 100%}
+  .row select{flex:1 1 auto;width:auto;font-size:15px;padding-right:0}
+  .nearmsg{margin-top:-8px}
   .controls{gap:20px;padding:16px 16px 14px;margin-top:18px}
   .controls:focus{outline:none}
   .layout{gap:22px;margin-top:20px}
@@ -320,7 +330,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   <div class="row">
     <input type="search" id="q" placeholder="搜尋店名、產品、地區，例如：台南 咖啡" aria-label="搜尋店家與產品">
     <select id="city" aria-label="縣市篩選"><option value="all">全部地區</option></select>
+    <button type="button" id="nearBtn" class="nearbtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>身邊好店</span></button>
   </div>
+  <p class="nearmsg" id="nearMsg" aria-live="polite" hidden></p>
   <div id="filters"><div class="fgroup" aria-hidden="true"><div class="ftitle" data-no="01">分類</div><div class="chips"><span class="chip topchip">食<span class="n">&nbsp;</span></span><span class="chip topchip">衣<span class="n">&nbsp;</span></span><span class="chip topchip">住<span class="n">&nbsp;</span></span><span class="chip topchip">行<span class="n">&nbsp;</span></span><span class="chip topchip">育樂<span class="n">&nbsp;</span></span><span class="chip topchip">服務<span class="n">&nbsp;</span></span></div></div><div class="tagblock" aria-hidden="true"><div class="ftitle" data-no="02">為什麼收錄</div><div class="accrow"><span class="accbtn">立場友善<span class="chev">▾</span></span><span class="accbtn">產地與認證<span class="chev">▾</span></span><span class="accbtn">生活方式<span class="chev">▾</span></span><span class="accbtn">想找什麼<span class="chev">▾</span></span></div></div></div>
   <div class="selrow" id="selRow" aria-live="polite"></div>
 </div>
@@ -663,7 +675,7 @@ document.getElementById('filters').addEventListener('click',function(e){
 });
 document.getElementById('selRow').addEventListener('click',function(e){
   if(e.target.closest('#clearFilters')){
-    clearSel();clearQuery();state.city='all';state.shown=60;
+    clearSel();clearQuery();nearSay('');state.city='all';state.shown=60;
     preserveFocus(refresh);
     return;
   }
@@ -694,8 +706,56 @@ function buildCityOptions(){
   sel.value=state.city;
 }
 document.getElementById('city').addEventListener('change',function(e){
-  state.city=e.target.value;state.shown=60;refresh();
+  nearSay('');state.city=e.target.value;state.shown=60;refresh();
 });
+// 身邊好店：用瀏覽器定位判斷你在哪個縣市，再自動選好縣市。
+// 位置只在這個瀏覽器裡比對縣市界線（assets/counties.json，按下按鈕才下載），不會送到任何地方。
+var NEAR_KEYS=['台北','新北','桃園','新竹','苗栗','台中','彰化','南投','雲林','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東','金門','基隆','澎湖','連江'];
+function nearSay(t){var m=document.getElementById('nearMsg');m.textContent=t;m.hidden=!t;}
+(function(){
+  var btn=document.getElementById('nearBtn'),geo=null;
+  function load(){
+    if(geo)return Promise.resolve(geo);
+    return fetch('assets/counties.json?v=1').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+      var arcs=j.a.map(function(a){var p=[],x=0,y=0;for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/1000,y/1000]);}return p;});
+      geo=[];
+      j.c.forEach(function(c){c[1].forEach(function(r){
+        var pts=[];r.forEach(function(i){var a=i>=0?arcs[i]:arcs[~i].slice().reverse();pts=pts.concat(pts.length?a.slice(1):a);});
+        var area=0;for(var k=0,n=pts.length,m=n-1;k<n;m=k++)area+=pts[m][0]*pts[k][1]-pts[k][0]*pts[m][1];
+        geo.push({c:NEAR_KEYS[c[0]],p:pts,area:Math.abs(area)});
+      });});
+      return geo;
+    });
+  }
+  function inside(x,y,p){var r=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];
+    if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r;}return r;}
+  function segDist(x,y,a,b,k){var ax=(a[0]-x)*k,ay=a[1]-y,bx=(b[0]-x)*k,by=b[1]-y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,
+    t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,px=ax+t*dx,py=ay+t*dy;return Math.sqrt(px*px+py*py);}
+  function locate(lat,lng){
+    var hit=null;
+    geo.forEach(function(g){if(inside(lng,lat,g.p)&&(!hit||g.area<hit.area))hit=g;});   // 新北包著台北：取面積最小的
+    if(hit)return hit.c;
+    var k=Math.cos(lat*Math.PI/180),best=null,bd=1e9;            // 剛好在海邊或界線簡化掉的地方：取最近的縣市
+    geo.forEach(function(g){for(var i=1;i<g.p.length;i++){var d=segDist(lng,lat,g.p[i-1],g.p[i],k);if(d<bd){bd=d;best=g.c;}}});
+    return bd<0.1?best:null;                                       // 約 10 公里外就當成不在台灣
+  }
+  function done(){btn.removeAttribute('aria-busy');btn.disabled=false;}
+  btn.addEventListener('click',function(){
+    if(!navigator.geolocation){nearSay('這個瀏覽器不能定位，請用旁邊的選單選縣市。');return;}
+    btn.setAttribute('aria-busy','true');btn.disabled=true;nearSay('定位中…');
+    navigator.geolocation.getCurrentPosition(function(pos){
+      load().then(function(){
+        var c=locate(pos.coords.latitude,pos.coords.longitude);done();
+        if(!c){nearSay('你目前不在台灣，請用旁邊的選單選縣市。');return;}
+        state.city=c;state.shown=60;refresh();
+        nearSay('已依你的位置選好「'+c+'」。不對的話，可以在旁邊的選單改。');
+      }).catch(function(){done();nearSay('縣市資料載入失敗，請稍後再試，或用旁邊的選單選縣市。');});
+    },function(e){
+      done();
+      nearSay(e.code===1?'沒有取得位置權限。可以在瀏覽器設定允許，或用旁邊的選單選縣市。':'定位失敗，請稍後再試，或用旁邊的選單選縣市。');
+    },{enableHighAccuracy:false,timeout:10000,maximumAge:0});
+  });
+})();
 var qTimer=null;
 document.getElementById('q').addEventListener('input',function(e){
   var v=e.target.value;
