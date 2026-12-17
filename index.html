@@ -206,6 +206,30 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .more:hover{background:var(--ink);color:var(--bg)}
 .empty{border:1px dashed var(--line);padding:44px 20px;text-align:center;color:var(--muted);line-height:2;letter-spacing:.05em}
 
+/* ---------- export ---------- */
+.expbtn{margin-left:auto;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:transparent;
+  color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.expbtn:hover{border-color:var(--ink)}
+.expdlg{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--line);
+  border-radius:3px;background:var(--panel);color:var(--ink);font-size:14.5px;line-height:1.85}
+.expdlg::backdrop{background:rgba(10,12,16,.6)}
+.expdlg h2{margin:0 0 4px;font-family:var(--serif);font-size:21px;letter-spacing:.06em}
+.expdlg p{margin:0;color:var(--muted)}
+.expscope{color:var(--ink)!important;font-weight:700;overflow-wrap:anywhere}
+.expcheck{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 0;min-height:44px;cursor:pointer;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.expcheck input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--accent)}
+.expcheck small{display:block;font-size:13px;color:var(--muted)}
+.expdlg ol{margin:16px 0;padding-left:1.5em}
+.expdlg li{padding:3px 0}
+.expdlg li a{color:var(--accent);font-weight:700}
+.expwarn{color:var(--seal)!important;font-weight:700;margin-top:8px!important}
+.expacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.expacts button{flex:1 1 150px;min-height:48px;padding:8px 16px;border:1px solid var(--ink);border-radius:2px;background:transparent;
+  color:var(--ink);font:inherit;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.expacts .go{background:var(--ink);color:var(--bg)}
+.expacts .go:disabled{opacity:.4;cursor:not-allowed}
+
 /* ---------- footer ---------- */
 footer{margin-top:56px;color:var(--muted);font-size:13.5px;line-height:1.95;border-top:1px solid var(--ink)}
 .contact{padding:26px 2px 30px;border-bottom:1px solid var(--line)}
@@ -281,12 +305,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   </div>
   <section>
     <div class="ftitle" data-no="04">清單</div>
-    <div class="resultbar"><h2 id="resultTitle" tabindex="-1">全部清單</h2><span id="resultCount"></span></div>
+    <div class="resultbar"><h2 id="resultTitle" tabindex="-1">全部清單</h2><span id="resultCount"></span><button type="button" class="expbtn" id="expOpen" aria-haspopup="dialog">匯出到 Google 地圖</button></div>
     <div class="cards" id="cards"></div>
     <div class="empty" id="empty" hidden>找不到符合的項目。<br>換個關鍵字，或清除標籤／縣市篩選再試。</div>
     <button class="more" id="more" hidden>顯示更多</button>
   </section>
 </div>
+
+<dialog class="expdlg" id="expDlg" aria-labelledby="expTitle">
+  <h2 id="expTitle">匯出到 Google 地圖</h2>
+  <p class="expscope" id="expScope"></p>
+  <p id="expCount" aria-live="polite"></p>
+  <label class="expcheck"><input type="checkbox" id="expFull" checked><span>只匯出有完整地址的店家<small>取消勾選會包含只有店名和地區的店家，Google 可能標錯位置或找不到。</small></span></label>
+  <p>這會匯入 Google「我的地圖」，不是 Google 地圖 App 的「已儲存」清單。建議用電腦操作。</p>
+  <ol>
+    <li>按「下載檔案」。</li>
+    <li>打開 <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Google 我的地圖 ↗</a>，建立新地圖，按「匯入」並選擇剛下載的檔案。</li>
+    <li>位置欄選「地址」，標題欄選「店名」。</li>
+  </ol>
+  <p class="expwarn" id="expWarn" role="status" hidden></p>
+  <div class="expacts"><button type="button" id="expClose">關閉</button><button type="button" class="go" id="expGo">下載檔案</button></div>
+</dialog>
 
 <footer>
   <div class="contact">
@@ -691,6 +730,51 @@ function render(){
   });
   document.getElementById('cards').innerHTML=html;
 }
+// 匯出目前篩選結果給 Google「我的地圖」；Google 說明建議一個檔案不超過 2,000 列（含標題列）
+(function(){
+  var MAX=1999,dlg=document.getElementById('expDlg'),full=document.getElementById('expFull');
+  function $(id){return document.getElementById(id);}
+  // 從說明取出「縣市開頭、幾號結尾」的地址；縣市要和卡片一致，避免抓到別家店的地址
+  var ADDR=/(?:台北|臺北|新北|基隆|桃園|新竹|苗栗|台中|臺中|彰化|南投|雲林|嘉義|台南|臺南|高雄|屏東|宜蘭|花蓮|台東|臺東|澎湖|金門|連江|馬祖)[^／；：。，,（）()\s]{2,36}?(?:路|街|道|巷|弄|段|里|村|鄰|[區鄉鎮市])[^／；：。，,（）()\s]{0,24}?\d+(?:[之\-、~]\d+)*號(?:之\d+)?/g;
+  function address(d){
+    var m=d[4].match(ADDR)||[],c=d[2].slice(0,2);
+    for(var i=0;i<m.length;i++)if(m[i].replace('臺','台').slice(0,2)===c&&!/[區鄉鎮市]\d+號/.test(m[i]))return m[i]; // 沒有路名的地址定位不準，視為不完整
+    return '';
+  }
+  function rows(){
+    return filtered().filter(function(d){return CITY_COORD[d[2]]&&(!full.checked||address(d));});
+  }
+  function cell(v){
+    v=String(v).replace(/\s+/g,' ').trim();
+    if(/^[=+\-@]/.test(v))v=' '+v; // 避免試算表把店名當成公式
+    return '"'+v.replace(/"/g,'""')+'"';
+  }
+  function update(){
+    var n=rows().length,shops=filtered().filter(function(d){return CITY_COORD[d[2]];}).length,w='';
+    $('expScope').textContent='範圍：'+$('resultTitle').textContent;
+    $('expCount').textContent='實體店 '+shops.toLocaleString()+' 家，會匯出 '+n.toLocaleString()+' 家。線上品牌沒有地點，不會匯出。';
+    if(n>MAX)w='超過 Google 一次 2,000 筆的上限。請先關閉，選擇縣市或分類後再匯出。';
+    else if(!n)w=shops?'這個範圍沒有完整地址的店家。可以取消上方勾選再試。':'這個範圍沒有實體店家。請換個篩選條件。';
+    $('expWarn').textContent=w;$('expWarn').hidden=!w;$('expGo').disabled=!!w;
+  }
+  $('expOpen').addEventListener('click',function(){update();dlg.showModal();});
+  full.addEventListener('change',update);
+  $('expClose').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+  $('expGo').addEventListener('click',function(){
+    var out=[['店名','地址','縣市','分類','標籤','說明','連結']];
+    rows().forEach(function(d){
+      var c=catOf(d),name=d[0].replace(/[（(]@[^）)]*[）)]/g,'').trim();
+      out.push([name,address(d)||name+' '+(d[3]||d[2]).replace('大台北','台北'),d[2],TOP_LABEL[c.top]+'・'+SECONDS[c.second].label,
+        d[7].map(function(t){return '#'+t;}).join(' '),d[4],(d[5][0]||['',''])[1]]);
+    });
+    var csv='\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n');
+    var a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.href=u;a.download='想留下的台灣-'+$('resultTitle').textContent.replace(/[^\w\u4e00-\u9fff]+/g,'-').slice(0,40)+'.csv';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},10000);
+  });
+})();
 function showStaticMap(){
   mapUnavailable=true;
   document.getElementById('gmap').style.display='none';
