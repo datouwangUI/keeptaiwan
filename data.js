@@ -2685,7 +2685,6 @@ var DATA=[
 ["Furu Cafe-9/15-9/26店休，9/27正常營業","dining","高雄","高雄苓雅區","802高雄市苓雅區仁德街201號／咖啡店。在228時在threads有紀念文章，並推廣台語",[["Google 地圖","https://maps.app.goo.gl/2St9UTS3GAQqDiby6"],["Instagram","https://www.instagram.com/furu_cafe/"]],null,["台派"]],
 ["somewhere cafe","dining","新竹","新竹東區","30041新竹市東區中央路310號／咖啡店",[["Google 地圖","https://maps.app.goo.gl/wHX6ngzJfGFKCG9r8"],["Instagram","https://www.instagram.com/cafe.somewhere.today/"]],null,["台派"]],
 ["昇WARM","dining","高雄","高雄苓雅區","802高雄市苓雅區三多二路83巷10號／餐廳",[["Google 地圖","https://maps.app.goo.gl/1yVKk5z5w2i6hBbR8"]],null,["台派"]],
-["中山銅鑼灣書店","culture","台北","台北中正區","100台北市中正區金門街35號1樓／書店。黑熊宣材擺放 04-19",[["Google 地圖","https://maps.app.goo.gl/WyiCJPvtv2ir4hRTA"]],null,["台派","書店"]],
 ["萃萃咖啡TsuiCafe","dining","新竹","新竹尖石鄉","313新竹縣尖石鄉竹60鄉道151號／咖啡店",[["Google 地圖","https://maps.app.goo.gl/Ko7NPRSJT5uCL4Mi9"]],null,["台派"]],
 ["吉龍里麵包計畫Jilongli Bread project","dining","台中","台中西區","403台中市西區五權路1-5號／麵包西餅店",[["Google 地圖","https://maps.app.goo.gl/NWHwGAQkhTBcxPMd6"]],null,["台派","烘焙甜點"]],
 ["大鶴黑寶（最多三位 拆坐不可）","dining","台北","台北中山區","104台北市中山區南京東路一段13巷7弄9號1樓／咖啡店。台派推薦",[["Google 地圖","https://maps.app.goo.gl/gWd2xm3ztjnBneN29"]],null,["台派"]],
