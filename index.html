@@ -43,6 +43,8 @@ header{padding-top:18px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding-bottom:14px;border-bottom:1px solid var(--ink)}
 .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+@media(max-width:480px){.kicker{letter-spacing:.04em;white-space:nowrap}.topbar{gap:8px}}
+@media(max-width:350px){.kicker{display:none}}
 .kicker b{color:var(--seal);font-weight:500}
 #themeToggle{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
   background:transparent;border:1px solid var(--line);border-radius:2px;cursor:pointer;color:var(--ink)}
@@ -225,11 +227,17 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .empty{border:1px dashed var(--line);padding:44px 20px;text-align:center;color:var(--muted);line-height:2;letter-spacing:.05em}
 
 /* ---------- export ---------- */
+.gmapbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;padding:0 14px;border:1px solid var(--line);border-radius:2px;
+  color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.gmapbtn svg{width:18px;height:18px;fill:none;stroke:var(--seal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gmapbtn:hover{border-color:var(--ink)}
+@media(max-width:480px){.gmapbtn{padding:0 10px;gap:5px;letter-spacing:.02em}}
 .expbtn{margin-left:auto;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:2px;background:transparent;
   color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.06em;cursor:pointer}
 .expbtn:hover{border-color:var(--ink)}
 .expdlg{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--line);
   border-radius:3px;background:var(--panel);color:var(--ink);font-size:14.5px;line-height:1.85}
+.expdlg a{color:var(--accent);font-weight:700}
 .expdlg::backdrop{background:rgba(10,12,16,.6)}
 .expdlg h2{margin:0 0 4px;font-family:var(--serif);font-size:21px;letter-spacing:.06em}
 .expdlg p{margin:0;color:var(--muted)}
@@ -290,6 +298,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 <header>
   <div class="topbar">
     <span class="kicker"><b>●</b>&nbsp; 友善清單 — 台灣</span>
+    <a class="gmapbtn" href="https://www.google.com/maps/d/viewer?mid=1RUXv1MCs6EV-Ur8xPQTUL8llcJIUM-Q" target="_blank" rel="noopener" title="在 Google 地圖上看有明確位置的店家（另開視窗）"><svg aria-hidden="true"><use href="#i-map"/></svg>Google 地圖版</a>
     <button type="button" id="themeToggle" aria-label="切換深色／淺色模式" title="切換深色／淺色">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>
@@ -331,7 +340,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   </div>
   <section>
     <div class="ftitle" data-no="04">清單</div>
-    <div class="resultbar"><h2 id="resultTitle" tabindex="-1">全部清單</h2><span id="resultCount" aria-live="polite">店家載入中…</span><button type="button" class="expbtn" id="expOpen" aria-haspopup="dialog">匯出到 Google 地圖</button></div>
+    <div class="resultbar"><h2 id="resultTitle" tabindex="-1">全部清單</h2><span id="resultCount" aria-live="polite">店家載入中…</span><button type="button" class="expbtn" id="expOpen" aria-haspopup="dialog">匯出這份清單</button></div>
     <div class="cards" id="cards"><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div><div class="card skel" aria-hidden="true"><div class="cardhead"><span class="initial"></span><i></i></div><i></i><i></i><i class="s"></i></div></div>
     <div class="empty" id="empty" hidden></div>
     <button class="more" id="more" hidden>顯示更多</button>
@@ -340,6 +349,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 
 <dialog class="expdlg" id="expDlg" aria-labelledby="expTitle">
   <h2 id="expTitle">匯出到 Google 地圖</h2>
+  <p>只想看地圖，不用匯出：<a href="https://www.google.com/maps/d/viewer?mid=1RUXv1MCs6EV-Ur8xPQTUL8llcJIUM-Q" target="_blank" rel="noopener">打開 Google 地圖版 ↗</a>（2026-12-17 整理，之後新增的店家可能還沒放上去）。匯出適合把篩選後的店家存進自己的地圖。</p>
   <p class="expscope" id="expScope"></p>
   <p id="expCount" aria-live="polite"></p>
   <label class="expcheck"><input type="checkbox" id="expFull" checked><span>只匯出位置明確的店家<small>取消勾選會包含只有店名和地區的店家，Google 可能標錯位置或找不到。</small></span></label>
