@@ -892,7 +892,8 @@ var GEO={"https://maps.app.goo.gl/hPG5s88raeSiiCB97":"24.130560,120.685114","htt
       out.push([name,address(d)||name+' '+(d[3]||d[2]).replace('大台北','台北'),d[2],TOP_LABEL[c.top]+'・'+SECONDS[c.second].label,
         d[7].map(function(t){return '#'+t;}).join(' '),d[4],(d[5][0]||['',''])[1]]);
     });
-    var csv='\ufeff'+out.map(function(r){return r.map(cell).join(',');}).join('\r\n');
+    // 欄位名稱不能帶引號，開頭也不能有 BOM，否則 Google 會把引號當成名稱的一部分而拒收
+    var csv=out.map(function(r,i){return (i?r.map(cell):r).join(',');}).join('\r\n');
     var a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.href=u;a.download='想留下的台灣-'+$('resultTitle').textContent.replace(/[^\w\u4e00-\u9fff]+/g,'-').slice(0,40)+'.csv';
     document.body.appendChild(a);a.click();a.remove();
