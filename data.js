@@ -6272,5 +6272,10 @@ var DATA=[
 ["WÜNWÜN貓來温整理工作室（雙北）","pro","台北","","女性團隊居家整理、搬家打包、空間規劃，台派店家",[["來源","https://www.threads.com/@famiii.cafe/post/DgsUQUfoOkm"]],null,["台派"]],
 ["投手丘上的美味甜點師","dining","新北","新北永和","新北永和／手工甜點，盈收10%用於中途照護與浪浪救援，台派店家",[["Instagram","https://www.instagram.com/pitcherx_xdessert/"],["來源","https://www.threads.com/@famiii.cafe/post/DgsUQUfoOkm"]],null,["台派","烘焙甜點"]],
 ["鼎崴茶業","food","南投","南投魚池","南投魚池／日月潭紅茶專賣，紅玉、阿薩姆、蜜香、老欉，台派店家。地址：南投縣魚池鄉五城巷71號",[["官網","https://dingway.com/index.php"],["來源","https://www.threads.com/@famiii.cafe/post/DgsUQUfoOkm"]],null,["台派","茶葉"]],
-["霞 芳敏火雞肉飯","dining","嘉義","嘉義西區","嘉義西區／火雞肉飯老店，店裡有洋流飄帶，台派店家。地址：嘉義市西區文化路243號",[["Instagram","https://www.instagram.com/funmeet_turkeyrice/"],["來源","https://www.threads.com/@funmeet_turkeyrice/post/DhDHY1ikXe0"]],null,["台派"]]
+["霞 芳敏火雞肉飯","dining","嘉義","嘉義西區","嘉義西區／火雞肉飯老店，店裡有洋流飄帶，台派店家。地址：嘉義市西區文化路243號",[["Instagram","https://www.instagram.com/funmeet_turkeyrice/"],["來源","https://www.threads.com/@funmeet_turkeyrice/post/DhDHY1ikXe0"]],null,["台派"]],
+["愛森諾工具","goods","台中","台中太平","台中太平／台灣製造剪刀與工具，官網自述 MADE IN TAIWAN。地址：台中市太平區光興路807巷57號",[["Instagram","https://www.instagram.com/arsenal_tool_inc/"],["Facebook","https://www.facebook.com/arsenaltool.inc/"],["官網","https://www.arsenaltoolinc.com/"],["來源","https://www.threads.com/@arsenal_tool_inc/post/DhCq-_ajEjF"]],["img/shops/e7b48101a0d7c4e8.jpg","img"],["台灣製造"]],
+["PON PON 澎澎","beauty","嘉義","嘉義民雄","嘉義民雄／耐斯企業旗下沐浴品牌，產地台灣。地址：嘉義縣民雄鄉中山路21號",[["Facebook","https://www.facebook.com/ponpon.fans/"],["官網","https://www.nice.com.tw/"],["來源","https://www.nice.com.tw/en/product.php?bid=3"]],["img/shops/ea3e6b30fdf53b41.jpg","img"],["台灣製造","清潔"]],
+["拾味圓堂","food","線上品牌","","天然食材手工芋圓、地瓜圓、南瓜圓、紫薯圓，有食品登錄與產品責任險",[["Instagram","https://www.instagram.com/eas.onboy/"],["來源","https://www.threads.net/t/DhDosp3kW2t"]],null,["健康天然","烘焙甜點"]],
+["老窩咖啡","dining","桃園","桃園龜山","桃園龜山／2002 年淡水起家的本土咖啡品牌，全台多家門市。地址：桃園市龜山區南上路384號",[["Facebook","https://www.facebook.com/laoo.coffee/"],["官網","https://laoo-coffee.com.tw/"],["來源","https://www.threads.net/t/DhDHY9II9qz"]],["img/shops/54f652f90632d1b4.jpg","logo"],["咖啡豆"]],
+["中南商行","beauty","台北","台北南港","台北南港／百年漢方草本傳承，松脂膏等保養品。地址：台北市南港區研究院路二段182巷74號",[["官網","https://www.amc-herbaceous.com.tw/"],["來源","https://www.threads.net/t/DhDElDJCJIq"]],["img/shops/2f606bd48cb06586.jpg","img"],["健康天然"]]
 ];
