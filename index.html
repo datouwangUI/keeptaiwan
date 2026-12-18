@@ -101,6 +101,7 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .row select{flex:0 0 auto;width:220px;border:0;border-bottom:1px solid var(--ink);
   border-radius:0;padding:10px 2px;background:transparent;font-size:15px;cursor:pointer}
 .row select option{background:var(--panel);color:var(--ink)}
+.row #dist{width:170px}
 .nearbtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;
   border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;
   letter-spacing:.04em;cursor:pointer;white-space:nowrap;transition:border-color .15s}
@@ -272,6 +273,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   .row{flex-wrap:wrap;gap:12px}
   .row input[type="search"]{flex:1 1 100%}
   .row select{flex:1 1 auto;width:auto;font-size:15px;padding-right:0}
+  .row #dist{flex:1 1 100%;order:3;width:auto}
   .nearmsg{margin-top:-8px}
   .controls{gap:20px;padding:16px 16px 14px;margin-top:18px}
   .controls:focus{outline:none}
@@ -331,6 +333,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   <div class="row">
     <input type="search" id="q" placeholder="搜尋店名、產品、地區，例如：台南 咖啡" aria-label="搜尋店家與產品">
     <select id="city" aria-label="縣市篩選"><option value="all">全部地區</option></select>
+    <select id="dist" aria-label="行政區篩選" hidden></select>
     <button type="button" id="nearBtn" class="nearbtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>身邊好店</span></button>
   </div>
   <p class="nearmsg" id="nearMsg" aria-live="polite" hidden></p>
@@ -487,9 +490,46 @@ var CITY_COORD={
  '屏東':[22.68346,120.48628],'宜蘭':[24.73151,121.76329],'花蓮':[23.99129,121.62056],
  '台東':[22.75519,121.1505],'金門':[24.437,118.31841],'基隆':[25.1276,121.7392],
  '澎湖':[23.5711,119.5793],'連江':[26.1608,119.9499]};
+// 行政區：選了縣市後可以再選區（例如新北的三重區、新店區）
+var DISTRICTS={
+'台北':'中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區',
+'新北':'板橋區 三重區 中和區 永和區 新莊區 新店區 樹林區 鶯歌區 三峽區 淡水區 汐止區 瑞芳區 土城區 蘆洲區 五股區 泰山區 林口區 深坑區 石碇區 坪林區 三芝區 石門區 八里區 平溪區 雙溪區 貢寮區 金山區 萬里區 烏來區',
+'桃園':'桃園區 中壢區 大溪區 楊梅區 蘆竹區 大園區 龜山區 八德區 龍潭區 平鎮區 新屋區 觀音區 復興區',
+'新竹':'東區 北區 香山區 竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 芎林鄉 橫山鄉 北埔鄉 寶山鄉 峨眉鄉 尖石鄉 五峰鄉',
+'苗栗':'苗栗市 頭份市 苑裡鎮 通霄鎮 竹南鎮 後龍鎮 卓蘭鎮 大湖鄉 公館鄉 銅鑼鄉 南庄鄉 頭屋鄉 三義鄉 西湖鄉 造橋鄉 三灣鄉 獅潭鄉 泰安鄉',
+'台中':'中區 東區 南區 西區 北區 西屯區 南屯區 北屯區 豐原區 東勢區 大甲區 清水區 沙鹿區 梧棲區 后里區 神岡區 潭子區 大雅區 新社區 石岡區 外埔區 大安區 烏日區 大肚區 龍井區 霧峰區 太平區 大里區 和平區',
+'彰化':'彰化市 員林市 鹿港鎮 和美鎮 溪湖鎮 田中鎮 北斗鎮 二林鎮 線西鄉 伸港鄉 福興鄉 秀水鄉 花壇鄉 芬園鄉 大村鄉 埔鹽鄉 埔心鄉 永靖鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 芳苑鄉 大城鄉 竹塘鄉 溪州鄉',
+'南投':'南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉',
+'雲林':'斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 台西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉',
+'嘉義':'東區 西區 太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉',
+'台南':'中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區',
+'高雄':'新興區 前金區 苓雅區 鹽埕區 鼓山區 旗津區 前鎮區 三民區 楠梓區 小港區 左營區 仁武區 大社區 岡山區 路竹區 阿蓮區 田寮區 燕巢區 橋頭區 梓官區 彌陀區 永安區 湖內區 鳳山區 大寮區 林園區 鳥松區 大樹區 旗山區 美濃區 六龜區 內門區 杉林區 甲仙區 桃源區 那瑪夏區 茂林區 茄萣區',
+'屏東':'屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 三地門鄉 霧台鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉',
+'宜蘭':'宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉',
+'花蓮':'花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉',
+'台東':'台東市 成功鎮 關山鎮 卑南鄉 鹿野鄉 池上鄉 東河鄉 長濱鄉 太麻里鄉 大武鄉 綠島鄉 海端鄉 延平鄉 金峰鄉 達仁鄉 蘭嶼鄉',
+'基隆':'中正區 七堵區 暖暖區 仁愛區 中山區 安樂區 信義區',
+'澎湖':'馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉',
+'金門':'金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉',
+'連江':'南竿鄉 北竿鄉 莒光鄉 東引鄉'};
+Object.keys(DISTRICTS).forEach(function(c){DISTRICTS[c]=DISTRICTS[c].split(' ');});
+// 店家所在的行政區：先看地區欄（「新北三重區」「新北三重」都算），再看說明裡的地址；都沒有就回傳空字串
+function distOf(d){
+  var L=DISTRICTS[d[2]];if(!L)return '';
+  var c=d[2],s=(d[3]||'').replace(/臺/g,'台').replace(/^大台北/,'台北'),r=s.indexOf(c)===0?s.slice(c.length).replace(/^[市縣]/,''):'';
+  for(var i=0;i<L.length;i++)if(r===L[i]||r===L[i].slice(0,-1))return L[i];
+  var t=d[4].replace(/臺/g,'台');
+  for(i=0;i<L.length;i++){
+    var D=L[i],k=t.indexOf(D);
+    if(k<0)continue;
+    if(D.length>=3||t.slice(Math.max(0,k-3),k).indexOf(c)>=0)return D;   // 「東區」「北區」這種兩字區名，前面要緊接縣市名
+  }
+  return '';
+}
+function distCached(d){if(d._dist===undefined)d._dist=distOf(d);return d._dist;}
 var CITY_ORDER=['台北','新北','桃園','新竹','苗栗','台中','彰化','南投','雲林','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東','基隆','澎湖','金門','連江','海外','線上品牌','未註明地點'];
 var CITY_QUERY={'台北':'台北市','新北':'新北市','桃園':'桃園市','新竹':'新竹','苗栗':'苗栗縣','台中':'台中市','彰化':'彰化縣','南投':'南投縣','雲林':'雲林縣','嘉義':'嘉義','台南':'台南市','高雄':'高雄市','屏東':'屏東縣','宜蘭':'宜蘭縣','花蓮':'花蓮縣','台東':'台東縣','金門':'金門縣','基隆':'基隆市','澎湖':'澎湖縣','連江':'連江縣'};
-var state={sel:{top:{},second:{},stance:{},origin:{},life:{},sub:{}},city:'all',near:null,q:'',terms:[],shown:60,openGroup:null,subAll:false,expanded:{}};
+var state={sel:{top:{},second:{},stance:{},origin:{},life:{},sub:{}},city:'all',dist:'all',near:null,q:'',terms:[],shown:60,openGroup:null,subAll:false,expanded:{}};
 var MAP_IMG={'taiwan':'img/map/taiwan.webp','台北':'img/map/taipei.webp','新北':'img/map/newtaipei.webp','桃園':'img/map/taoyuan.webp','新竹':'img/map/hsinchu.webp','苗栗':'img/map/miaoli.webp','台中':'img/map/taichung.webp','彰化':'img/map/changhua.webp','南投':'img/map/nantou.webp','雲林':'img/map/yunlin.webp','嘉義':'img/map/chiayi.webp','台南':'img/map/tainan.webp','高雄':'img/map/kaohsiung.webp','屏東':'img/map/pingtung.webp','宜蘭':'img/map/yilan.webp','花蓮':'img/map/hualien.webp','台東':'img/map/taitung.webp','金門':'img/map/kinmen.webp','基隆':'img/map/keelung.webp','澎湖':'img/map/penghu.webp','連江':'img/map/lienchiang.webp'};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function selList(gid){return Object.keys(state.sel[gid]).filter(function(k){return state.sel[gid][k];});}
@@ -513,6 +553,7 @@ function matches(d,skipGroup,overrideGroup,overrideVals,skipCity){
     var vals=overrideGroup===gid?overrideVals:selList(gid);
     if(vals.length&&!vals.some(function(v){return d[7].indexOf(v)>=0;}))return false;}
   if(!skipCity&&state.city!=='all'&&d[2]!==state.city)return false;
+  if(!skipCity&&state.dist!=='all'&&distCached(d)!==state.dist)return false;
   if(state.terms.length&&!searchScore(d))return false;
   return true;
 }
@@ -641,6 +682,7 @@ function buildSelected(){
   }
   if(state.near)add('near','near','離你最近','排序');
   if(state.city!=='all')add('city','city',state.city,'縣市');
+  if(state.dist!=='all')add('dist','dist',state.dist||'未註明行政區','行政區');
   if(state.q)add('q','q','「'+state.q+'」','搜尋字');
   selList('top').forEach(function(v){add('top',v,TOP_LABEL[v],'分類');});
   selList('second').forEach(function(v){add('second',v,SECONDS[v].label,'分類');});
@@ -677,14 +719,15 @@ document.getElementById('filters').addEventListener('click',function(e){
 });
 document.getElementById('selRow').addEventListener('click',function(e){
   if(e.target.closest('#clearFilters')){
-    clearSel();clearQuery();nearOff();state.city='all';state.shown=60;
+    clearSel();clearQuery();nearOff();state.city='all';state.dist='all';state.shown=60;
     preserveFocus(refresh);
     return;
   }
   var b=e.target.closest('.selchip');if(!b)return;
   if(b.dataset.group==='near'){nearOff();state.shown=60;preserveFocus(refresh);return;}
+  if(b.dataset.group==='dist'){state.dist='all';state.shown=60;preserveFocus(refresh);return;}
   if(b.dataset.group==='city'||b.dataset.group==='q'){
-    if(b.dataset.group==='city')state.city='all';else clearQuery();
+    if(b.dataset.group==='city'){state.city='all';state.dist='all';}else clearQuery();
     state.shown=60;preserveFocus(refresh);
     return;
   }
@@ -707,9 +750,21 @@ function buildCityOptions(){
   CITY_ORDER.forEach(function(c){if(m[c]||c===state.city)html+='<option value="'+c+'">'+c+'（'+(m[c]||0)+'）</option>';});
   sel.innerHTML=html;
   sel.value=state.city;
+  // 行政區選單：選了縣市才出現，只列出有店家的區
+  var ds=document.getElementById('dist'),L=DISTRICTS[state.city];
+  if(!L){ds.hidden=true;ds.innerHTML='';return;}
+  var n={},none=0;
+  DATA.forEach(function(d){if(d[2]===state.city&&matches(d,null,null,null,true)){var x=distCached(d);if(x)n[x]=(n[x]||0)+1;else none++;}});
+  var h='<option value="all">全部行政區</option>';
+  L.forEach(function(x){if(n[x]||x===state.dist)h+='<option value="'+x+'">'+x+'（'+(n[x]||0)+'）</option>';});
+  if(none||state.dist==='')h+='<option value="">未註明行政區（'+none+'）</option>';
+  ds.innerHTML=h;ds.value=state.dist;ds.hidden=false;
 }
 document.getElementById('city').addEventListener('change',function(e){
-  nearOff();state.city=e.target.value;state.shown=60;refresh();
+  nearOff();state.city=e.target.value;state.dist='all';state.shown=60;refresh();
+});
+document.getElementById('dist').addEventListener('change',function(e){
+  nearOff();state.dist=e.target.value;state.shown=60;refresh();
 });
 // 身邊好店：用瀏覽器定位，清單改成由近到遠排序，卡片顯示距離。
 // 位置只在這個瀏覽器裡計算，不會送到任何地方。店家座標是每張卡片的第 9 欄（匯入時由地址換算）。
@@ -730,7 +785,7 @@ function distLabel(km){return km<1?'約 '+Math.max(100,Math.round(km*10)*100)+' 
       done();
       var lat=pos.coords.latitude,lng=pos.coords.longitude;
       if(lat<21.8||lat>26.5||lng<118||lng>122.2){nearSay('你目前不在台灣，請用旁邊的選單選縣市。');return;}
-      state.near={lat:lat,lng:lng};state.city='all';state.shown=60;refresh();
+      state.near={lat:lat,lng:lng};state.city='all';state.dist='all';state.shown=60;refresh();
       nearSay('已依離你的距離排序，只列出有地址的店家。用旁邊的選單選縣市，就會回到一般清單。');
     },function(e){
       done();
@@ -777,12 +832,12 @@ function buildEmpty(n){
   if(tags)act('sel','清除分類與標籤',count(true,false));
   if(state.q){var s=state.terms;state.terms=[];act('q','清除搜尋字',count(false,false));state.terms=s;}
   if(!acts.length)acts.push('<button type="button" class="emptybtn" data-act="all">清除全部條件</button>');
-  box.innerHTML='<p>'+(city?esc(state.city):'清單裡')+'沒有符合'+(state.q?'「'+esc(state.q)+'」':'這些條件')+(state.q&&tags?'和所選條件':'')+'的項目。</p><div class="emptyacts">'+acts.join('')+'</div>';
+  box.innerHTML='<p>'+(city?esc(state.city+(state.dist&&state.dist!=='all'?state.dist:'')):'清單裡')+'沒有符合'+(state.q?'「'+esc(state.q)+'」':'這些條件')+(state.q&&tags?'和所選條件':'')+'的項目。</p><div class="emptyacts">'+acts.join('')+'</div>';
 }
 document.getElementById('empty').addEventListener('click',function(e){
   var b=e.target.closest('.emptybtn');if(!b)return;
   var a=b.dataset.act;
-  if(a==='city'||a==='all')state.city='all';
+  if(a==='city'||a==='all'){state.city='all';state.dist='all';}
   if(a==='sel'||a==='all')clearSel();
   if(a==='q'||a==='all')clearQuery();
   state.shown=60;refresh();
@@ -843,7 +898,7 @@ function render(){
   GROUPS.forEach(function(g){selList(g.id).forEach(function(v){parts.push('#'+v);});});
   if(state.q)parts.push('搜尋「'+state.q+'」');
   var title=parts.length?parts.join(' × '):'全部清單';
-  if(state.city!=='all')title=state.city+'・'+title;
+  if(state.city!=='all')title=state.city+(state.dist!=='all'?(state.dist||'未註明行政區'):'')+'・'+title;
   if(state.near)title='離你最近・'+title;
   document.getElementById('resultTitle').textContent=title;
   document.getElementById('resultCount').textContent='共 '+list.length+' 條'+(list.length>state.shown?'，先顯示 '+state.shown+' 條':'');
@@ -937,6 +992,15 @@ function updateMap(){
   img.alt=(isCity?city:'台灣')+'地圖';
   document.getElementById('mapTitle').textContent='地圖・'+(isCity?city:'台灣');
   document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+  // 選了行政區：地圖移到這一區店家的中心
+  if(isCity&&state.dist&&state.dist!=='all'){
+    var la=0,ln=0,k=0;
+    DATA.forEach(function(d){if(d[2]===city&&d[8]&&distCached(d)===state.dist){la+=d[8][0];ln+=d[8][1];k++;}});
+    if(k){c=[(la/k).toFixed(5),(ln/k).toFixed(5)];zoom=13;}
+    q=(CITY_QUERY[city]||city)+state.dist+' 台灣';
+    document.getElementById('mapTitle').textContent='地圖・'+city+state.dist;
+    document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+  }
   setFrame(embedURL('view',{center:c[0]+','+c[1],zoom:zoom}),isCity?city:'台灣');
 }
 // 點店家卡片（按鈕和連結以外的地方），地圖移到這家店
