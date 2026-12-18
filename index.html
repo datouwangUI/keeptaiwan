@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="preload" as="script" href="data.js?v=a479888ab1">
+<link rel="preload" as="script" href="data.js?v=b9621bfa40">
 <script>(function(){var t=null;try{t=localStorage.getItem("likes-theme");}catch(e){}
 if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}
 document.documentElement.setAttribute("data-theme",t);})();</script>
@@ -205,6 +205,7 @@ h1 .seal i{font-style:normal;font-size:.48em}
 .b-main{color:var(--accent);font-weight:700}
 .b-main::before{content:"■ ";color:var(--seal);font-size:8px;vertical-align:2px}
 .b-city{color:var(--muted)}
+.b-dist{color:var(--seal);font-weight:700}
 .b-tag{background:none;color:var(--muted)}
 .tagbtn{border:0;cursor:pointer;font:inherit;min-height:32px;padding:4px 1px;
   text-decoration:underline dotted var(--faint);text-underline-offset:4px}
@@ -390,7 +391,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
 </footer>
 </div>
 
-<script src="data.js?v=a479888ab1"></script>
+<script src="data.js?v=b9621bfa40"></script>
 <script>
 if(typeof DATA==='undefined'){ // 資料檔沒載到（斷線等）：說明原因並讓人重試
   document.querySelector('.layout').style.display='none';document.getElementById('stats').style.display='none';
@@ -488,7 +489,7 @@ var CITY_COORD={
  '澎湖':[23.5711,119.5793],'連江':[26.1608,119.9499]};
 var CITY_ORDER=['台北','新北','桃園','新竹','苗栗','台中','彰化','南投','雲林','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東','基隆','澎湖','金門','連江','海外','線上品牌','未註明地點'];
 var CITY_QUERY={'台北':'台北市','新北':'新北市','桃園':'桃園市','新竹':'新竹','苗栗':'苗栗縣','台中':'台中市','彰化':'彰化縣','南投':'南投縣','雲林':'雲林縣','嘉義':'嘉義','台南':'台南市','高雄':'高雄市','屏東':'屏東縣','宜蘭':'宜蘭縣','花蓮':'花蓮縣','台東':'台東縣','金門':'金門縣','基隆':'基隆市','澎湖':'澎湖縣','連江':'連江縣'};
-var state={sel:{top:{},second:{},stance:{},origin:{},life:{},sub:{}},city:'all',q:'',terms:[],shown:60,openGroup:null,subAll:false,expanded:{}};
+var state={sel:{top:{},second:{},stance:{},origin:{},life:{},sub:{}},city:'all',near:null,q:'',terms:[],shown:60,openGroup:null,subAll:false,expanded:{}};
 var MAP_IMG={'taiwan':'img/map/taiwan.webp','台北':'img/map/taipei.webp','新北':'img/map/newtaipei.webp','桃園':'img/map/taoyuan.webp','新竹':'img/map/hsinchu.webp','苗栗':'img/map/miaoli.webp','台中':'img/map/taichung.webp','彰化':'img/map/changhua.webp','南投':'img/map/nantou.webp','雲林':'img/map/yunlin.webp','嘉義':'img/map/chiayi.webp','台南':'img/map/tainan.webp','高雄':'img/map/kaohsiung.webp','屏東':'img/map/pingtung.webp','宜蘭':'img/map/yilan.webp','花蓮':'img/map/hualien.webp','台東':'img/map/taitung.webp','金門':'img/map/kinmen.webp','基隆':'img/map/keelung.webp','澎湖':'img/map/penghu.webp','連江':'img/map/lienchiang.webp'};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function selList(gid){return Object.keys(state.sel[gid]).filter(function(k){return state.sel[gid][k];});}
@@ -638,6 +639,7 @@ function buildSelected(){
       '" data-focus-key="sel:'+gid+':'+esc(v)+'" aria-label="移除'+(kind||'標籤')+' '+esc(label)+'">'+esc(label)+
       '<span class="x" aria-hidden="true">×</span></button>';
   }
+  if(state.near)add('near','near','離你最近','排序');
   if(state.city!=='all')add('city','city',state.city,'縣市');
   if(state.q)add('q','q','「'+state.q+'」','搜尋字');
   selList('top').forEach(function(v){add('top',v,TOP_LABEL[v],'分類');});
@@ -675,11 +677,12 @@ document.getElementById('filters').addEventListener('click',function(e){
 });
 document.getElementById('selRow').addEventListener('click',function(e){
   if(e.target.closest('#clearFilters')){
-    clearSel();clearQuery();nearSay('');state.city='all';state.shown=60;
+    clearSel();clearQuery();nearOff();state.city='all';state.shown=60;
     preserveFocus(refresh);
     return;
   }
   var b=e.target.closest('.selchip');if(!b)return;
+  if(b.dataset.group==='near'){nearOff();state.shown=60;preserveFocus(refresh);return;}
   if(b.dataset.group==='city'||b.dataset.group==='q'){
     if(b.dataset.group==='city')state.city='all';else clearQuery();
     state.shown=60;preserveFocus(refresh);
@@ -706,54 +709,33 @@ function buildCityOptions(){
   sel.value=state.city;
 }
 document.getElementById('city').addEventListener('change',function(e){
-  nearSay('');state.city=e.target.value;state.shown=60;refresh();
+  nearOff();state.city=e.target.value;state.shown=60;refresh();
 });
-// 身邊好店：用瀏覽器定位判斷你在哪個縣市，再自動選好縣市。
-// 位置只在這個瀏覽器裡比對縣市界線（assets/counties.json，按下按鈕才下載），不會送到任何地方。
-var NEAR_KEYS=['台北','新北','桃園','新竹','苗栗','台中','彰化','南投','雲林','嘉義','台南','高雄','屏東','宜蘭','花蓮','台東','金門','基隆','澎湖','連江'];
+// 身邊好店：用瀏覽器定位，清單改成由近到遠排序，卡片顯示距離。
+// 位置只在這個瀏覽器裡計算，不會送到任何地方。店家座標是每張卡片的第 9 欄（匯入時由地址換算）。
 function nearSay(t){var m=document.getElementById('nearMsg');m.textContent=t;m.hidden=!t;}
+function nearOff(){if(state.near){state.near=null;nearSay('');}}
+function distKm(d){
+  var p=Math.PI/180,a=state.near,b=d[8],x=Math.sin((b[0]-a.lat)*p/2),y=Math.sin((b[1]-a.lng)*p/2);
+  return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a.lat*p)*Math.cos(b[0]*p)*y*y));
+}
+function distLabel(km){return km<1?'約 '+Math.max(100,Math.round(km*10)*100)+' 公尺':'約 '+(km<10?km.toFixed(1):Math.round(km))+' 公里';}
 (function(){
-  var btn=document.getElementById('nearBtn'),geo=null;
-  function load(){
-    if(geo)return Promise.resolve(geo);
-    return fetch('assets/counties.json?v=1').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-      var arcs=j.a.map(function(a){var p=[],x=0,y=0;for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];p.push([x/1000,y/1000]);}return p;});
-      geo=[];
-      j.c.forEach(function(c){c[1].forEach(function(r){
-        var pts=[];r.forEach(function(i){var a=i>=0?arcs[i]:arcs[~i].slice().reverse();pts=pts.concat(pts.length?a.slice(1):a);});
-        var area=0;for(var k=0,n=pts.length,m=n-1;k<n;m=k++)area+=pts[m][0]*pts[k][1]-pts[k][0]*pts[m][1];
-        geo.push({c:NEAR_KEYS[c[0]],p:pts,area:Math.abs(area)});
-      });});
-      return geo;
-    });
-  }
-  function inside(x,y,p){var r=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var a=p[i],b=p[j];
-    if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])r=!r;}return r;}
-  function segDist(x,y,a,b,k){var ax=(a[0]-x)*k,ay=a[1]-y,bx=(b[0]-x)*k,by=b[1]-y,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy,
-    t=L?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)):0,px=ax+t*dx,py=ay+t*dy;return Math.sqrt(px*px+py*py);}
-  function locate(lat,lng){
-    var hit=null;
-    geo.forEach(function(g){if(inside(lng,lat,g.p)&&(!hit||g.area<hit.area))hit=g;});   // 新北包著台北：取面積最小的
-    if(hit)return hit.c;
-    var k=Math.cos(lat*Math.PI/180),best=null,bd=1e9;            // 剛好在海邊或界線簡化掉的地方：取最近的縣市
-    geo.forEach(function(g){for(var i=1;i<g.p.length;i++){var d=segDist(lng,lat,g.p[i-1],g.p[i],k);if(d<bd){bd=d;best=g.c;}}});
-    return bd<0.1?best:null;                                       // 約 10 公里外就當成不在台灣
-  }
+  var btn=document.getElementById('nearBtn');
   function done(){btn.removeAttribute('aria-busy');btn.disabled=false;}
   btn.addEventListener('click',function(){
     if(!navigator.geolocation){nearSay('這個瀏覽器不能定位，請用旁邊的選單選縣市。');return;}
     btn.setAttribute('aria-busy','true');btn.disabled=true;nearSay('定位中…');
     navigator.geolocation.getCurrentPosition(function(pos){
-      load().then(function(){
-        var c=locate(pos.coords.latitude,pos.coords.longitude);done();
-        if(!c){nearSay('你目前不在台灣，請用旁邊的選單選縣市。');return;}
-        state.city=c;state.shown=60;refresh();
-        nearSay('已依你的位置選好「'+c+'」。不對的話，可以在旁邊的選單改。');
-      }).catch(function(){done();nearSay('縣市資料載入失敗，請稍後再試，或用旁邊的選單選縣市。');});
+      done();
+      var lat=pos.coords.latitude,lng=pos.coords.longitude;
+      if(lat<21.8||lat>26.5||lng<118||lng>122.2){nearSay('你目前不在台灣，請用旁邊的選單選縣市。');return;}
+      state.near={lat:lat,lng:lng};state.city='all';state.shown=60;refresh();
+      nearSay('已依離你的距離排序，只列出有地址的店家。用旁邊的選單選縣市，就會回到一般清單。');
     },function(e){
       done();
       nearSay(e.code===1?'沒有取得位置權限。可以在瀏覽器設定允許，或用旁邊的選單選縣市。':'定位失敗，請稍後再試，或用旁邊的選單選縣市。');
-    },{enableHighAccuracy:false,timeout:10000,maximumAge:0});
+    },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
   });
 })();
 var qTimer=null;
@@ -845,7 +827,12 @@ function linksHTML(d){
 function render(){
   var list=[];
   DATA.forEach(function(d,idx){if(matches(d))list.push({d:d,idx:idx});});
-  if(state.terms.length)list.sort(function(a,b){return b.d._s-a.d._s||RANK[a.idx]-RANK[b.idx];});
+  if(state.near){   // 身邊好店：只留有座標的店，由近到遠
+    list=list.filter(function(e){return e.d[8];});
+    list.forEach(function(e){e.km=distKm(e.d);});
+    list.sort(function(a,b){return a.km-b.km;});
+  }
+  else if(state.terms.length)list.sort(function(a,b){return b.d._s-a.d._s||RANK[a.idx]-RANK[b.idx];});
   else list.sort(function(a,b){return RANK[a.idx]-RANK[b.idx];});
   var parts=[];
   selList('top').forEach(function(v){
@@ -857,6 +844,7 @@ function render(){
   if(state.q)parts.push('搜尋「'+state.q+'」');
   var title=parts.length?parts.join(' × '):'全部清單';
   if(state.city!=='all')title=state.city+'・'+title;
+  if(state.near)title='離你最近・'+title;
   document.getElementById('resultTitle').textContent=title;
   document.getElementById('resultCount').textContent='共 '+list.length+' 條'+(list.length>state.shown?'，先顯示 '+state.shown+' 條':'');
   buildEmpty(list.length);
@@ -877,7 +865,8 @@ function render(){
     html+='<article class="card'+(entry.idx===mapShop?' onmap':'')+'" data-idx="'+entry.idx+'"'+(wide.matches&&shopPlace(d)?' tabindex="0" aria-label="'+esc(d[0])+'，按 Enter 在地圖上看位置"':'')+'>'+(vis&&vis[1]==='img'?head:'')+
       '<div class="cardhead">'+(vis&&vis[1]==='img'?'':head)+'<h3>'+esc(d[0])+'</h3></div><div class="badges">'+
       '<span class="badge b-main">'+TOP_LABEL[cat.top]+'・'+SECONDS[cat.second].label+'</span>'+
-      '<span class="badge b-city">'+esc(locLabel)+'</span>';
+      '<span class="badge b-city">'+esc(locLabel)+'</span>'+
+      (entry.km!=null?'<span class="badge b-dist">'+distLabel(entry.km)+'</span>':'');
     var tags=d[7].filter(function(t){return TAG_GROUP[t];}).map(function(t,i){return {t:t,i:i,gid:TAG_GROUP[t]};})
       .sort(function(a,b){
         var sa=state.sel[a.gid][a.t]?0:1,sb=state.sel[b.gid][b.t]?0:1;
