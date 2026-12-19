@@ -162,6 +162,8 @@ h1 .seal i{font-style:normal;font-size:.48em}
 @media(min-width:960px){.mapstage{height:calc(100vh - 280px);min-height:440px}}
 #mapStatic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:var(--map-filter)}
 #gmap{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--chip)}
+#nmap{position:absolute;inset:0;width:100%;height:100%;background:var(--chip)}
+#nmap[hidden],#gmap[hidden]{display:none}
 .mapbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
   padding:13px 16px;border-top:1px solid var(--line)}
 .mapbar b{font-family:var(--serif);font-size:15px;letter-spacing:.1em}
@@ -348,7 +350,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
           </div>
     <div class="mapbar"><b id="mapTitle">地圖・台灣</b>
       <a id="mapOpen" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8F%B0%E7%81%A3" target="_blank" rel="noopener">在地圖開啟 ↗</a></div>
-    <div class="mapnote">點右邊的店家卡片，地圖會移到那家店，請再核對店名與位置。沒有路名的店家和線上品牌不能點，可以用卡片上的地圖圖示搜尋。</div>
+    <div class="mapnote" id="mapNote">點右邊的店家卡片，地圖會移到那家店，請再核對店名與位置。沒有路名的店家和線上品牌不能點，可以用卡片上的地圖圖示搜尋。</div>
   </div>
   <section>
     <div class="ftitle" data-no="03">清單</div>
@@ -886,6 +888,7 @@ function render(){
     list=list.filter(function(e){return e.d[8];});
     list.forEach(function(e){e.km=distKm(e.d);});
     list.sort(function(a,b){return a.km-b.km;});
+    nearMap(list);
   }
   else if(state.terms.length)list.sort(function(a,b){return b.d._s-a.d._s||RANK[a.idx]-RANK[b.idx];});
   else list.sort(function(a,b){return RANK[a.idx]-RANK[b.idx];});
@@ -917,7 +920,7 @@ function render(){
       head=initialHTML(d[0]);
     }
     var cat=catOf(d);
-    html+='<article class="card'+(entry.idx===mapShop?' onmap':'')+'" data-idx="'+entry.idx+'"'+(wide.matches&&shopPlace(d)?' tabindex="0" aria-label="'+esc(d[0])+'，按 Enter 在地圖上看位置"':'')+'>'+(vis&&vis[1]==='img'?head:'')+
+    html+='<article class="card'+(entry.idx===mapShop?' onmap':'')+'" data-idx="'+entry.idx+'"'+(wide.matches&&(shopPlace(d)||entry.km!=null)?' tabindex="0" aria-label="'+esc(d[0])+'，按 Enter 在地圖上看位置"':'')+'>'+(vis&&vis[1]==='img'?head:'')+
       '<div class="cardhead">'+(vis&&vis[1]==='img'?'':head)+'<h3>'+esc(d[0])+'</h3></div><div class="badges">'+
       '<span class="badge b-main">'+TOP_LABEL[cat.top]+'・'+SECONDS[cat.second].label+'</span>'+
       '<span class="badge b-city">'+esc(locLabel)+'</span>'+
@@ -946,7 +949,7 @@ function render(){
   });
   document.getElementById('cards').innerHTML=html;
 }
-// 桌機版用 Google 官方嵌入地圖。金鑰只允許本網站使用、只能用嵌入地圖（在 Google Cloud 設定）
+// 桌機版用 Google 官方嵌入地圖；按下身邊好店改用 Google 互動地圖。金鑰只允許本網站使用（在 Google Cloud 設定）
 var GMAP_KEY='AIzaSyD5lZHGeTewxW8FbpE2brIOijxeyauF3TM';
 var wide=window.matchMedia?matchMedia('(min-width:960px)'):{matches:true};
 var mapShop=null; // 目前地圖上的店家（DATA 的編號）
@@ -969,6 +972,88 @@ function embedURL(mode,params){
   var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
   return 'https://www.google.com/maps/embed/v1/'+mode+'?key='+GMAP_KEY+'&language=zh-TW&region=TW&'+q;
 }
+// 身邊好店的地圖：Google 互動地圖，標出你的位置和最近的店家。
+// 只在桌機、按下「身邊好店」後才載入。每日載入上限 300 次（在 Google Cloud 設定），超過當天就改用嵌入地圖。
+var NEAR_PINS=20,nm=null,nmMarks=[],nmMe=null,nmInfo=null,nmLoad=null,nearFailed=false;
+var NOTE_DEFAULT=document.getElementById('mapNote').textContent;
+function nearStage(on){
+  var f=document.getElementById('gmap'),n=document.getElementById('nmap');
+  if(f)f.hidden=on;
+  if(n)n.hidden=!on;
+}
+function nearFail(){
+  nearFailed=true;nm=null;
+  var n=document.getElementById('nmap');if(n)n.parentNode.removeChild(n);
+  updateMap();
+}
+window.gm_authFailure=nearFail; // 金鑰不能用或超過每日上限時，Google 會呼叫這個
+function loadMapsJS(){
+  if(nmLoad)return nmLoad;
+  nmLoad=new Promise(function(ok,fail){
+    window.__ktMapsReady=ok;
+    var s=document.createElement('script');
+    s.src='https://maps.googleapis.com/maps/api/js?key='+GMAP_KEY+'&language=zh-TW&region=TW&loading=async&callback=__ktMapsReady';
+    s.async=true;s.onerror=fail;
+    document.head.appendChild(s);
+  });
+  return nmLoad;
+}
+function nearMap(list){
+  if(!wide.matches||!state.near||nearFailed)return;
+  var me={lat:state.near.lat,lng:state.near.lng},top=list.slice(0,NEAR_PINS);
+  var n=document.getElementById('nmap');
+  if(!n){
+    n=document.createElement('div');n.id='nmap';
+    n.setAttribute('role','region');n.setAttribute('aria-label','地圖：你的位置和最近的店家');
+    document.querySelector('.mapstage').appendChild(n);
+  }
+  nearStage(true);
+  loadMapsJS().then(function(){
+    if(!state.near||nearFailed)return;
+    var g=google.maps;
+    if(!nm){
+      nm=new g.Map(n,{center:me,zoom:15,mapTypeControl:false,streetViewControl:false,clickableIcons:false});
+      nmInfo=new g.InfoWindow();
+    }
+    nmInfo.close();
+    nmMarks.forEach(function(m){m.setMap(null);});nmMarks=[];
+    if(nmMe)nmMe.setMap(null);
+    nmMe=new g.Marker({map:nm,position:me,title:'你的位置',zIndex:1000,
+      icon:{path:g.SymbolPath.CIRCLE,scale:8,fillColor:'#1a73e8',fillOpacity:1,strokeColor:'#ffffff',strokeWeight:3}});
+    var b=new g.LatLngBounds();b.extend(me);
+    top.forEach(function(e,i){
+      var p={lat:e.d[8][0],lng:e.d[8][1]};b.extend(p);
+      var m=new g.Marker({map:nm,position:p,title:(i+1)+'. '+shopName(e.d),zIndex:NEAR_PINS-i,
+        label:{text:String(i+1),color:'#ffffff',fontSize:'12px',fontWeight:'700'}});
+      m.addListener('click',function(){nearInfo(e.idx,m);});
+      m._idx=e.idx;nmMarks.push(m);
+    });
+    if(top.length)nm.fitBounds(b,48);else{nm.setCenter(me);nm.setZoom(15);}
+  },nearFail);
+}
+function nearInfo(idx,anchor){
+  var d=DATA[idx],box=document.createElement('div'),h=document.createElement('b'),t=document.createElement('div'),a=document.createElement('a');
+  h.textContent=shopName(d);t.textContent=distLabel(distKm(d))+'・'+(d[3]||d[2]);
+  a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(shopName(d)+' '+(shopPlace(d)||d[8].join(',')));
+  a.target='_blank';a.rel='noopener';a.textContent='在 Google 地圖開啟 ↗';
+  box.style.cssText='color:#222;font-size:13px;line-height:1.7;max-width:220px';
+  box.appendChild(h);box.appendChild(t);box.appendChild(a);
+  nmInfo.setContent(box);
+  if(anchor)nmInfo.open({map:nm,anchor:anchor,shouldFocus:false});
+  else{nmInfo.setPosition({lat:d[8][0],lng:d[8][1]});nmInfo.open({map:nm,shouldFocus:false});}
+  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
+  var card=document.querySelector('.card[data-idx="'+idx+'"]');if(card)card.classList.add('onmap');
+  mapShop=idx;
+}
+// 身邊好店時點卡片：地圖移到這家店並顯示店名；回傳 true 表示已處理
+function nearFocus(idx,card){
+  if(!state.near||!nm||nearFailed||!DATA[idx][8])return false;
+  var m=nmMarks.filter(function(x){return x._idx===idx;})[0];
+  nm.panTo({lat:DATA[idx][8][0],lng:DATA[idx][8][1]});
+  if(!m&&nm.getZoom()<16)nm.setZoom(16);
+  nearInfo(idx,m);
+  return true;
+}
 function setFrame(src,label){
   if(!wide.matches)return; // 手機版不顯示地圖，也不載入
   var f=document.getElementById('gmap');
@@ -984,6 +1069,20 @@ function updateMap(){
   var city=state.city,isCity=!!CITY_COORD[city];
   mapShop=null;
   var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
+  var note=document.getElementById('mapNote');
+  if(state.near&&wide.matches&&!nearFailed){   // 地圖上的標記由 render() 畫
+    document.getElementById('mapTitle').textContent='地圖・離你最近';
+    document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+state.near.lat.toFixed(5)+','+state.near.lng.toFixed(5);
+    note.textContent='藍點是你的位置，數字是清單上最近的 '+NEAR_PINS+' 家店，和卡片右上角的編號相同。點標記或卡片可以看店名。';
+    return;
+  }
+  note.textContent=NOTE_DEFAULT;
+  nearStage(false);
+  if(state.near&&wide.matches){   // 互動地圖載入失敗：改用嵌入地圖顯示你附近
+    document.getElementById('mapTitle').textContent='地圖・你附近';
+    setFrame(embedURL('view',{center:state.near.lat+','+state.near.lng,zoom:15}),'你附近');
+    return;
+  }
   var q=isCity?(CITY_QUERY[city]||city)+' 台灣':'台灣';
   var zoom=isCity?(['台北','新北','桃園','新竹','台中','嘉義','台南','高雄','金門','基隆'].indexOf(city)>=0?11:10):7;
   var c=isCity?CITY_COORD[city]:[23.7,120.95];
@@ -1006,6 +1105,7 @@ function updateMap(){
 // 點店家卡片（按鈕和連結以外的地方），地圖移到這家店
 function showShop(idx,card){
   var d=DATA[idx];if(!d)return;
+  if(nearFocus(idx,card))return;
   var place=shopPlace(d),name=shopName(d);
   if(!place)return; // 沒有路名的店家不能點
   var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
