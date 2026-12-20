@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 702 112" role="img" aria-label="想留下的台灣">
+<g class="ink" fill="none" stroke="currentColor" stroke-linecap="butt" stroke-linejoin="miter">
+<mask id="mG0" maskUnits="userSpaceOnUse" x="-30" y="-20" width="170" height="120"><rect x="-30" y="-20" width="170" height="120" fill="#fff"/><path d="M57 17 H89" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M57 33 H89" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></mask>
+<g id="G-想" transform="translate(16 16)" mask="url(#mG0)">
+<path d="M0 10 H40" stroke-width="21.0"/>
+<path d="M20 0 V46" stroke-width="21.0"/>
+<path d="M17 24 L3 42" stroke-width="16.8"/>
+<path d="M27 28 L37 38" stroke-width="14.7" stroke-linecap="butt"/>
+<path d="M55.0 0.0 H98.0 V43.0 L91.0 50.0 H48.0 V7.0 Z" fill="currentColor" stroke="none"/>
+<path d="M4 62 L8 73" stroke-width="13.7" stroke-linecap="butt"/>
+<path d="M24 60 V69 Q24 79 35 79 H80 Q94 79 98 63" stroke-width="16.8"/>
+<path d="M52 57 L58 66" stroke-width="14.7" stroke-linecap="butt"/>
+</g>
+<mask id="mG1" maskUnits="userSpaceOnUse" x="-30" y="-20" width="170" height="120"><rect x="-30" y="-20" width="170" height="120" fill="#fff"/><path d="M50 46 V76" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M15 61 H85" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></mask>
+<g id="G-留" transform="translate(130 16)" mask="url(#mG1)">
+<path d="M18 2 L9 24 H42" stroke-width="15.8"/>
+<path d="M27 11 L34 15" stroke-width="8.4" stroke-linecap="butt"/>
+<path d="M54 7 H96 V20 Q96 30 86 30" stroke-width="15.8"/>
+<path d="M78 9 L62 30" stroke-width="13.7"/>
+<path d="M15.0 40.0 H92.0 V75.0 L85.0 82.0 H8.0 V47.0 Z" fill="currentColor" stroke="none"/>
+</g>
+<g id="G-下" transform="translate(244 16)">
+<path d="M-12 10 H112" stroke-width="21.0"/>
+<path d="M46 10 V82" stroke-width="24.1"/>
+<path d="M62 34 L78 50" stroke-width="21.0" stroke-linecap="butt"/>
+</g>
+<mask id="mG3" maskUnits="userSpaceOnUse" x="-30" y="-20" width="170" height="120"><rect x="-30" y="-20" width="170" height="120" fill="#fff"/><path d="M10 39 H34" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M10 59 H34" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></mask>
+<g id="G-的" transform="translate(358 16)" mask="url(#mG3)">
+<path d="M26 0 L20 10" stroke-width="16.8" stroke-linecap="butt"/>
+<path d="M9.0 16.0 H42.0 V75.0 L35.0 82.0 H2.0 V23.0 Z" fill="currentColor" stroke="none"/>
+<path d="M66 2 L54 24" stroke-width="17.8"/>
+<path d="M58 15 H96 V64 Q96 82 78 82 H64" stroke-width="19.9"/>
+<path d="M66 38 L76 54" stroke-width="17.8" stroke-linecap="butt"/>
+</g>
+<mask id="mG4" maskUnits="userSpaceOnUse" x="-30" y="-20" width="170" height="120"><rect x="-30" y="-20" width="170" height="120" fill="#fff"/><path d="M22 62 H78" stroke="#000" stroke-width="6" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></mask>
+<g id="G-台" transform="translate(472 16)" mask="url(#mG4)">
+<path d="M52 0 L26 32 H78" stroke-width="19.9"/>
+<path d="M66 14 L82 30" stroke-width="18.9" stroke-linecap="butt"/>
+<path d="M19.0 42.0 H88.0 V75.0 L81.0 82.0 H12.0 V49.0 Z" fill="currentColor" stroke="none"/>
+<path d="M-4 80 H104" stroke-width="6.3"/>
+</g>
+<mask id="mG5" maskUnits="userSpaceOnUse" x="-30" y="-20" width="170" height="120"><rect x="-30" y="-20" width="170" height="120" fill="#fff"/><path d="M37 5 L31 13 H43 L33 22" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M37 22 V38" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M57 13 H71" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M57 26 H71" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M91 5 L85 13 H97 L87 22" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M91 22 V38" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M28 56 H86" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/><path d="M38 70 H96" stroke="#000" stroke-width="5.5" stroke-linecap="butt" stroke-linejoin="miter" fill="none"/></mask>
+<g id="G-灣" transform="translate(586 16)" mask="url(#mG5)">
+<path d="M6 2 L14 10" stroke-width="15.8" stroke-linecap="butt"/>
+<path d="M2 24 L10 32" stroke-width="15.8" stroke-linecap="butt"/>
+<path d="M3 78 L14 52" stroke-width="15.8"/>
+<path d="M33.0 0.0 H48.0 V31.0 L41.0 38.0 H26.0 V7.0 Z" fill="currentColor" stroke="none"/>
+<path d="M59.0 0.0 H76.0 V31.0 L69.0 38.0 H52.0 V7.0 Z" fill="currentColor" stroke="none"/>
+<path d="M87.0 0.0 H102.0 V31.0 L95.0 38.0 H80.0 V7.0 Z" fill="currentColor" stroke="none"/>
+<path d="M35.0 44.0 H96.0 V75.0 L89.0 82.0 H28.0 V51.0 Z" fill="currentColor" stroke="none"/>
+<path d="M96 80 H110" stroke-width="8.4"/>
+</g>
+</g></svg>
