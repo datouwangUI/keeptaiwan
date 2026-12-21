@@ -7258,5 +7258,6 @@ var DATA=[
 ["台中東區無名素食","dining","台中","台中東區","台中東區／素食早午餐，素食地圖收錄，#素食vegan。地址：台中市東區練武路165號",[["來源","https://veg-map.boll090292.workers.dev/d/taichung/%E6%9D%B1%E5%8D%80"]],null,["素食vegan"],[24.14328,120.68927]],
 ["一品香春捲臭豆腐","dining","台中","台中東區","台中東區／素食麵食小吃，素食地圖收錄，#素食vegan。地址：台中市東區精武東路110號",[["來源","https://veg-map.boll090292.workers.dev/d/taichung/%E6%9D%B1%E5%8D%80"]],null,["素食vegan"],[24.1488,120.70776]],
 ["吉祥素食","dining","台中","台中南區","台中南區／素食麵食小吃，素食地圖收錄，#素食vegan。地址：台中市南區忠孝路64-8號",[["來源","https://veg-map.boll090292.workers.dev/d/taichung/%E5%8D%97%E5%8D%80"]],null,["素食vegan"],[24.12755,120.67729]],
-["張媽媽素食","dining","台中","台中北屯","台中北屯區／素食麵食小吃，素食地圖收錄，#素食vegan。地址：台中市北屯區軍功路二段48-72號",[["來源","https://veg-map.boll090292.workers.dev/d/taichung/%E5%8C%97%E5%B1%AF%E5%8D%80"]],null,["素食vegan"],[24.17696,120.71935]]
+["張媽媽素食","dining","台中","台中北屯","台中北屯區／素食麵食小吃，素食地圖收錄，#素食vegan。地址：台中市北屯區軍功路二段48-72號",[["來源","https://veg-map.boll090292.workers.dev/d/taichung/%E5%8C%97%E5%B1%AF%E5%8D%80"]],null,["素食vegan"],[24.17696,120.71935]],
+["PON-E家居","home","高雄","高雄前鎮","高雄市前鎮區／沙發傢俱工廠直營，可訂製沙發，店家自述台灣手作沙發、台灣製造，#台灣製造。地址：高雄市前鎮區正勤路88號（另有楠梓店：高雄市楠梓區朝新路188號）",[["Instagram","https://www.instagram.com/newpone2021/"],["官網","https://www.pon-e.com/"],["來源","https://www.threads.com/@newpone2021/post/DhMN3U5k7k2"]],["img/shops/0c93431bea78e315.jpg","img"],["台灣製造","家電"],[22.60256,120.30527]]
 ];
