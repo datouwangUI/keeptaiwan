@@ -227,11 +227,11 @@ h1 .seal svg{display:block;width:.56em;height:auto}  /* 印章裡的「留」：
 .b-city{color:var(--muted)}
 .b-dist{color:var(--seal);font-weight:700}
 .b-tag{background:none;color:var(--muted)}
-.tagbtn{border:0;cursor:pointer;font:inherit;min-height:32px;padding:4px 1px;
+.tagbtn{border:0;cursor:pointer;min-height:32px;padding:4px 1px;
   text-decoration:underline dotted var(--faint);text-underline-offset:4px}
 .tagbtn:hover{color:var(--ink)}
 .tagbtn[aria-pressed="true"]{color:var(--seal);font-weight:700;text-decoration:none}
-.moretags{border:0;background:none;color:var(--faint);cursor:pointer;font:inherit;min-height:32px;padding:4px 2px}
+.moretags{border:0;background:none;color:var(--faint);cursor:pointer;min-height:32px;padding:4px 2px}
 .moretags:hover{color:var(--ink)}
 .card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.95;letter-spacing:.03em;word-break:break-word}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line-soft)}
@@ -287,7 +287,7 @@ footer a:hover{color:var(--seal)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
   outline:2px solid var(--seal);outline-offset:3px}
 /* ---------- 手機版首頁（單欄時） ---------- */
-.tofilters{display:none}
+.tofilters,.toresults{display:none}
 @media(max-width:959px){
   .row{flex-wrap:wrap;gap:12px}
   .row input[type="search"]{flex:1 1 100%}
@@ -298,11 +298,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   .controls:focus{outline:none}
   .layout{gap:22px;margin-top:20px}
   .mapbox{display:none}
-  .accrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-  .accrow::-webkit-scrollbar{display:none}
-  .accbtn{flex:0 0 auto;padding-left:10px;padding-right:10px}
-  .accrow .accbtn:last-child{margin-right:36px}
+  .accrow{display:grid;grid-template-columns:repeat(4,1fr);column-gap:16px}
+  .controls button{scroll-margin-bottom:80px}  /* 用鍵盤移動時，不被固定在下方的「看結果」蓋住 */
+  .accbtn,.accbtn:first-child{padding-left:4px;padding-right:4px}
+  .toresults:not([hidden]){display:flex;align-items:center;justify-content:center;position:sticky;z-index:4;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px));min-height:48px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;
+    background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;letter-spacing:.06em;cursor:pointer}
   .resultbar{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) auto;
     align-items:center;gap:2px 12px;padding:10px 0 10px}
   .resultbar h2{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -313,6 +314,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   .stats{margin-top:14px}
   .stat b{font-size:19px;margin-bottom:1px}
   .titleRow{padding-top:14px}
+}
+@media(max-width:619px){
+  .accrow{grid-template-columns:repeat(2,1fr)}
+  .accbtn{justify-content:space-between;gap:4px;letter-spacing:.04em;white-space:nowrap}
+  .accbtn .chev{margin-left:0}
+  .accbtn .selcount{margin-left:auto}
+  .srcbox summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:12px 2px}
+  .srcmeta{grid-row:2;white-space:normal}
+  .srcbox .chev{grid-column:2;grid-row:1/3}
 }
 
 @media (prefers-reduced-motion:reduce){.skel i,.skel .initial{animation:none}.chev,.accbtn .chev{transition:none}html{scroll-behavior:auto}body{transition:none}}
@@ -358,6 +368,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,su
   <p class="nearmsg" id="nearMsg" aria-live="polite" hidden></p>
   <div id="filters"><div class="fgroup" aria-hidden="true"><div class="ftitle" data-no="01">分類</div><div class="chips"><span class="chip topchip">食<span class="n">&nbsp;</span></span><span class="chip topchip">衣<span class="n">&nbsp;</span></span><span class="chip topchip">住<span class="n">&nbsp;</span></span><span class="chip topchip">行<span class="n">&nbsp;</span></span><span class="chip topchip">育樂<span class="n">&nbsp;</span></span><span class="chip topchip">服務<span class="n">&nbsp;</span></span></div></div><div class="tagblock" aria-hidden="true"><div class="ftitle" data-no="02">為什麼收錄</div><div class="accrow"><span class="accbtn">立場友善<span class="chev">▾</span></span><span class="accbtn">產地與認證<span class="chev">▾</span></span><span class="accbtn">生活方式<span class="chev">▾</span></span><span class="accbtn">想找什麼<span class="chev">▾</span></span></div></div></div>
   <div class="selrow" id="selRow" aria-live="polite"></div>
+  <button type="button" class="toresults" id="toResults" hidden></button>
 </div>
 
 <div class="layout">
@@ -708,6 +719,7 @@ function buildSelected(){
   GROUPS.forEach(function(g){selList(g.id).forEach(function(v){add(g.id,v,'#'+v);});});
   if(any)html+='<button type="button" class="clearbtn" id="clearFilters" data-focus-key="clear">清除全部</button>';
   document.getElementById('selRow').innerHTML=html;
+  document.getElementById('toResults').hidden=!any;
 }
 function preserveFocus(fn){
   var a=document.activeElement,key=a&&a.dataset?a.dataset.focusKey:null;
@@ -806,6 +818,7 @@ function distLabel(km){return km<1?'約 '+Math.max(100,Math.round(km*10)*100)+' 
       if(lat<21.8||lat>26.5||lng<118||lng>122.2){nearSay('你目前不在台灣，請用旁邊的選單選縣市。');return;}
       state.near={lat:lat,lng:lng};state.city='all';state.dist='all';state.shown=60;refresh();
       nearSay('已依離你的距離排序，只列出有地址的店家。用旁邊的選單選縣市，就會回到一般清單。');
+      if(!wide.matches)goResults();
     },function(e){
       done();
       nearSay(e.code===1?'沒有取得位置權限。可以在瀏覽器設定允許，或用旁邊的選單選縣市。':'定位失敗，請稍後再試，或用旁邊的選單選縣市。');
@@ -829,6 +842,8 @@ document.getElementById('cards').addEventListener('click',function(e){
   }
   var b=e.target.closest('.tagbtn');if(!b)return;
   toggleTag(b.dataset.group,b.dataset.val);
+  // 清單已經換新：如果捲過了清單開頭，就回到開頭
+  if(document.querySelector('.layout section').getBoundingClientRect().top<0)goResults('instant');
 });
 function initialHTML(name){
   return '<span class="initial i-tai" aria-hidden="true">'+esc(name.replace(/^[@\s]+/,'').charAt(0).toUpperCase())+'</span>';
@@ -922,6 +937,7 @@ function render(){
   if(state.near)title='離你最近・'+title;
   document.getElementById('resultTitle').textContent=title;
   document.getElementById('resultCount').textContent='共 '+list.length+' 條'+(list.length>state.shown?'，先顯示 '+state.shown+' 條':'');
+  document.getElementById('toResults').textContent=list.length?'看結果（'+list.length.toLocaleString()+' 條）↓':'沒有符合的店家，看建議 ↓';
   buildEmpty(list.length);
   document.getElementById('more').hidden=list.length<=state.shown;
   var html='';
@@ -1149,6 +1165,12 @@ document.getElementById('toFilters').addEventListener('click',function(){
   var c=document.getElementById('controls');
   c.scrollIntoView({block:'start'});c.focus({preventScroll:true});
 });
+// 捲到清單開頭，焦點移到清單標題
+function goResults(how){
+  document.querySelector('.layout section').scrollIntoView({block:'start',behavior:how||'auto'});
+  document.getElementById('resultTitle').focus({preventScroll:true});
+}
+document.getElementById('toResults').addEventListener('click',function(){goResults();});
 function refresh(){buildFilters();buildCityOptions();updateMap();render();}
 refresh();
 </script>
