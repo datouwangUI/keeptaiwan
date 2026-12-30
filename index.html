@@ -205,9 +205,11 @@ h1 .seal svg{display:block;width:.56em;height:auto}  /* 印章裡的「留」：
   box-shadow:0 1px 2px rgba(32,36,31,.04);transition:border-color .15s}
 .card:hover{border-color:var(--ink)}
 @media(min-width:960px){.card.pick{cursor:pointer}.shopbtn:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-  .card.onmap{border-color:var(--seal);box-shadow:inset 3px 0 0 var(--seal)}}
+  /* 地圖上的店家：像在紙本名錄上用紅筆畫記，店名畫線、編號轉紅；卡片外框不變 */
+  .card.onmap .shopbtn{text-decoration:underline;text-decoration-color:var(--seal);text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-skip-ink:none}}
 .card::before{content:counter(card,decimal-leading-zero);position:absolute;top:14px;right:16px;
   font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.12em}
+@media(min-width:960px){.card.onmap::before{color:var(--seal);font-weight:500}}
 .card h3{margin:0;font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.55;
   letter-spacing:.04em;word-break:break-word;padding-right:34px}
 .shopbtn{display:inline;border:0;background:none;padding:0;text-align:left;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;word-break:break-word}
@@ -989,7 +991,7 @@ function render(){
     var cat=catOf(d);
     var pick=wide.matches&&(shopPlace(d)||entry.km!=null); // 桌機版：店名是按鈕，按了地圖會移過去
     html+='<article class="card'+(entry.idx===mapShop?' onmap':'')+(pick?' pick':'')+'" data-idx="'+entry.idx+'">'+(vis&&vis[1]==='img'?head:'')+
-      '<div class="cardhead">'+(vis&&vis[1]==='img'?'':head)+'<h3>'+(pick?'<button type="button" class="shopbtn" title="在左邊的地圖上看位置">'+esc(d[0])+'</button>':esc(d[0]))+'</h3></div><div class="badges">'+
+      '<div class="cardhead">'+(vis&&vis[1]==='img'?'':head)+'<h3>'+(pick?'<button type="button" class="shopbtn"'+(entry.idx===mapShop?' aria-current="true"':'')+' title="在左邊的地圖上看位置">'+esc(d[0])+'</button>':esc(d[0]))+'</h3></div><div class="badges">'+
       '<span class="badge b-main">'+TOP_LABEL[cat.top]+'・'+SECONDS[cat.second].label+'</span>'+
       '<span class="badge b-city">'+esc(locLabel)+'</span>'+
       (entry.km!=null?'<span class="badge b-dist">'+distLabel(entry.km)+'</span>':'');
@@ -1099,6 +1101,15 @@ function nearMap(list){
     if(top.length)nm.fitBounds(b,48);else{nm.setCenter(me);nm.setZoom(15);}
   },nearFail);
 }
+// 標出地圖上的店家；idx 為 null 時清除
+function markShop(idx){
+  mapShop=idx;
+  document.querySelectorAll('.card').forEach(function(c){
+    var on=idx!==null&&c.dataset.idx===String(idx),b=c.querySelector('.shopbtn');
+    c.classList.toggle('onmap',on);
+    if(b){if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');}
+  });
+}
 function nearInfo(idx,anchor){
   var d=DATA[idx],box=document.createElement('div'),h=document.createElement('b'),t=document.createElement('div'),a=document.createElement('a');
   h.textContent=shopName(d);t.textContent=distLabel(distKm(d))+'・'+(d[3]||d[2]);
@@ -1109,9 +1120,7 @@ function nearInfo(idx,anchor){
   nmInfo.setContent(box);
   if(anchor)nmInfo.open({map:nm,anchor:anchor,shouldFocus:false});
   else{nmInfo.setPosition({lat:d[8][0],lng:d[8][1]});nmInfo.open({map:nm,shouldFocus:false});}
-  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
-  var card=document.querySelector('.card[data-idx="'+idx+'"]');if(card)card.classList.add('onmap');
-  mapShop=idx;
+  markShop(idx);
 }
 // 身邊好店時點卡片：地圖移到這家店並顯示店名；回傳 true 表示已處理
 function nearFocus(idx,card){
@@ -1135,8 +1144,7 @@ function setFrame(src,label){
 }
 function updateMap(){
   var city=state.city,isCity=!!CITY_COORD[city];
-  mapShop=null;
-  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
+  markShop(null);
   var note=document.getElementById('mapNote');
   if(state.near&&wide.matches&&!nearFailed){   // 地圖上的標記由 render() 畫
     document.getElementById('mapTitle').textContent='地圖・離你最近';
@@ -1176,9 +1184,8 @@ function showShop(idx,card){
   if(nearFocus(idx,card))return;
   var place=shopPlace(d),name=shopName(d);
   if(!place)return; // 沒有路名的店家不能點
-  var old=document.querySelector('.card.onmap');if(old)old.classList.remove('onmap');
   var q=name+' '+place;
-  mapShop=idx;card.classList.add('onmap');
+  markShop(idx);
   document.getElementById('mapTitle').textContent='地圖・'+name;
   document.getElementById('mapOpen').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
   setFrame(embedURL('place',{q:q}),name);
