@@ -32,7 +32,7 @@ document.documentElement.setAttribute("data-theme",t);})();</script>
 :root{color-scheme:light;--radius:10px;
   --bg:#f5f1e8; --panel:#fbf8f1; --ink:#20241f; --muted:#555950; --faint:#696c61;
   --line:#d8d0bd; --line-soft:#e4ddcb;
-  --accent:#1f4266; --accent-ink:#f5f1e8; --seal:#bc3a26;
+  --accent:#1f4266; --accent-ink:#f5f1e8; --seal:#bc3a26; --gold:#d3a04a;
   --chip:#ece5d3; --map-filter:saturate(.72) sepia(.14) contrast(.98);
   --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -40,7 +40,7 @@ document.documentElement.setAttribute("data-theme",t);})();</script>
 :root[data-theme="dark"]{color-scheme:dark;
   --bg:#12161d; --panel:#171d27; --ink:#eae4d6; --muted:#a3a8ad; --faint:#8a929b;
   --line:#2e3745; --line-soft:#232c38;
-  --accent:#93badd; --accent-ink:#12161d; --seal:#d96a4e;
+  --accent:#93badd; --accent-ink:#12161d; --seal:#d96a4e; --gold:#dcb163;
   --chip:#1e2632; --map-filter:invert(.9) hue-rotate(185deg) saturate(.55) contrast(.92) brightness(.92);
 }
 *{box-sizing:border-box}
@@ -205,14 +205,19 @@ h1 .seal svg{display:block;width:.56em;height:auto}  /* 印章裡的「留」：
   box-shadow:0 1px 2px rgba(32,36,31,.04);transition:border-color .15s}
 .card:hover{border-color:var(--ink)}
 @media(min-width:960px){.card.pick{cursor:pointer}.shopbtn:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}}
-/* 地圖上的店家：整張卡片換成墨底米字（深色模式反過來），和按鈕滑過時同一種做法 */
+/* 地圖上的店家：框線是緩慢流動的漸層（朱紅、赭金、藏青），加上陰影，像從桌上拿起來的一張卡 */
+@property --flow{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes flow{to{--flow:360deg}}
 @media(min-width:960px){
-  .card.onmap{color:var(--ink);border-color:var(--panel);
-    --panel:#20241f;--ink:#f5f1e8;--muted:#c9c5b8;--faint:#a9a89b;--line:#4d5249;--line-soft:#3b4038;
-    --chip:#343931;--accent:#a9c8e4;--seal:#e07a5f}
-  [data-theme="dark"] .card.onmap{
-    --panel:#eae4d6;--ink:#20241f;--muted:#555950;--faint:#62655a;--line:#c9c0aa;--line-soft:#d8d0bd;
-    --chip:#dcd4c0;--accent:#1f4266;--seal:#b03522}}
+  .card{transition:border-color .15s,box-shadow .25s}
+  .card.onmap{border-color:transparent;box-shadow:0 2px 4px rgba(60,42,20,.10),0 14px 30px -6px rgba(60,42,20,.28)}
+  .card.onmap::after{content:"";position:absolute;inset:-2px;padding:3px;border-radius:calc(var(--radius) + 1px);pointer-events:none;
+    background:conic-gradient(from var(--flow),var(--seal),var(--gold) 25%,var(--accent) 50%,var(--gold) 75%,var(--seal));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+    animation:flow 6s linear infinite}
+  [data-theme="dark"] .card.onmap{box-shadow:0 2px 4px rgba(0,0,0,.4),0 16px 34px -6px rgba(0,0,0,.75)}}
+@media(prefers-reduced-motion:reduce){.card.onmap::after{animation:none}}
 .card::before{content:counter(card,decimal-leading-zero);position:absolute;top:14px;right:16px;
   font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.12em}
 .card h3{margin:0;font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.55;
